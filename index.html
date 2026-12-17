@@ -312,6 +312,14 @@
                         </div>
                       </label>
 
+                      <label class="flex items-start gap-2.5 cursor-pointer select-none pt-2 border-t border-slate-200/70">
+                        <input id="chkBackupNewVersion" type="checkbox" checked class="mt-0.5 w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+                        <div class="text-sm">
+                          <span class="font-medium text-slate-800 block">Сразу сохранить новую версию в бэкап</span>
+                          <span class="text-xs text-slate-500">Итоговые файлы после загрузки ZIP также попадут в <code class="font-mono">_backups/</code> тем же коммитом</span>
+                        </div>
+                      </label>
+
                       <div id="backupVersionBlock" class="pt-1 space-y-2">
                         <div class="flex items-center gap-2">
                           <label for="backupVersionInput" class="text-xs font-medium text-slate-600 shrink-0">Версия:</label>
@@ -323,7 +331,7 @@
                             class="w-28 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                           />
                         </div>
-                        <p id="backupFolderPreview" class="text-xs text-slate-600 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 font-mono break-all"></p>
+                        <div id="backupFolderPreview" class="text-xs text-slate-600 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 font-mono break-all space-y-1"></div>
                       </div>
                     </div>
                   </div>
@@ -772,6 +780,7 @@
         chkStripRoot: document.getElementById('chkStripRoot'),
         stripRootHint: document.getElementById('stripRootHint'),
         chkCreateBackup: document.getElementById('chkCreateBackup'),
+        chkBackupNewVersion: document.getElementById('chkBackupNewVersion'),
         backupVersionBlock: document.getElementById('backupVersionBlock'),
         backupVersionInput: document.getElementById('backupVersionInput'),
         backupFolderPreview: document.getElementById('backupFolderPreview'),
@@ -921,9 +930,27 @@
         return cleaned || state.nextBackupVersion || 'v1';
       }
 
-      function buildBackupFolderName(versionInput) {
+      function incrementVersionLabel(versionStr) {
+        const clean = sanitizeVersion(versionStr);
+        const match = clean.match(/^(.*?)(\d+)$/);
+        if (match) {
+          return `${match[1]}${parseInt(match[2], 10) + 1}`;
+        }
+        return `${clean}_new`;
+      }
+
+      function buildBackupFolderName(versionInput, ts = null) {
         const ver = sanitizeVersion(versionInput);
-        return `${formatBackupTimestamp()}_${ver}`;
+        return `${ts || formatBackupTimestamp()}_${ver}`;
+      }
+
+      function planBackupVersions(hasOldFiles) {
+        const wantOld = el.chkCreateBackup.checked && !state.isEmptyRepo && hasOldFiles;
+        const wantNew = el.chkBackupNewVersion.checked;
+        const baseVer = sanitizeVersion(el.backupVersionInput.value);
+        const oldVer = wantOld ? baseVer : null;
+        const newVer = wantNew ? (wantOld ? incrementVersionLabel(baseVer) : baseVer) : null;
+        return { wantOld, wantNew, oldVer, newVer };
       }
 
       function showToast(message, type = 'info') {
@@ -1900,20 +1927,29 @@
       }
 
       function updateBackupFolderPreview() {
-        const shouldBackup = el.chkCreateBackup.checked;
-        el.backupVersionBlock.classList.toggle('hidden', !shouldBackup);
+        const anyBackupChecked = el.chkCreateBackup.checked || el.chkBackupNewVersion.checked;
+        el.backupVersionBlock.classList.toggle('hidden', !anyBackupChecked);
 
-        if (!shouldBackup) return;
+        if (!anyBackupChecked) return;
 
         const nonBackupCount = getCurrentNonBackupBlobs().length;
-        if (state.isEmptyRepo || nonBackupCount === 0) {
-          el.backupFolderPreview.textContent = 'Репозиторий пустой — шаг резервного копирования будет пропущен.';
-          el.backupFolderPreview.className = 'text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5';
-        } else {
-          const ver = sanitizeVersion(el.backupVersionInput.value);
-          el.backupFolderPreview.textContent = `${BACKUPS_DIR}/ГГГГ-ММ-ДД_ЧЧ-ММ-СС_${ver}/ (${nonBackupCount} файл.)`;
-          el.backupFolderPreview.className = 'text-xs text-slate-600 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 font-mono break-all';
+        const plan = planBackupVersions(nonBackupCount > 0);
+        const lines = [];
+
+        if (el.chkCreateBackup.checked) {
+          if (plan.wantOld) {
+            lines.push(`<div><span class="font-sans text-slate-500">Старые файлы:</span> ${BACKUPS_DIR}/ГГГГ-ММ-ДД_ЧЧ-ММ-СС_${escapeHtml(plan.oldVer)}/ (${nonBackupCount} файл.)</div>`);
+          } else {
+            lines.push('<div class="font-sans text-amber-700">Старые файлы: репозиторий пустой — шаг пропущен.</div>');
+          }
         }
+
+        if (plan.wantNew) {
+          lines.push(`<div><span class="font-sans text-indigo-600 font-medium">Новая версия:</span> ${BACKUPS_DIR}/ГГГГ-ММ-ДД_ЧЧ-ММ-СС_${escapeHtml(plan.newVer)}/</div>`);
+        }
+
+        el.backupFolderPreview.innerHTML = lines.join('');
+        el.backupFolderPreview.className = 'text-xs text-slate-600 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 font-mono break-all space-y-1';
       }
 
       function refreshZipPreview() {
@@ -2056,8 +2092,10 @@
           ? 'Полная замена (удалить старые файлы, которых нет в архиве; _backups/ сохраняется)'
           : 'Добавить и перезаписать файлы из архива';
         const nonBackupCount = getCurrentNonBackupBlobs().length;
-        const willBackup = el.chkCreateBackup.checked && !state.isEmptyRepo && nonBackupCount > 0;
-        const plannedFolder = willBackup ? `${BACKUPS_DIR}/${buildBackupFolderName(el.backupVersionInput.value)}/` : null;
+        const plan = planBackupVersions(nonBackupCount > 0);
+        const ts = formatBackupTimestamp();
+        const plannedOldFolder = plan.wantOld ? `${BACKUPS_DIR}/${buildBackupFolderName(plan.oldVer, ts)}/` : null;
+        const plannedNewFolder = plan.wantNew ? `${BACKUPS_DIR}/${buildBackupFolderName(plan.newVer, ts)}/` : null;
         const commitMsg = el.commitMessageInput.value.trim() || 'Update from ZIP';
 
         el.confirmUploadSummary.innerHTML = `
@@ -2066,7 +2104,8 @@
             <div class="flex justify-between gap-2"><span class="text-slate-500">Ветка:</span><span class="font-mono font-semibold text-slate-900">${escapeHtml(state.selectedBranch)}</span></div>
             <div class="flex justify-between gap-2"><span class="text-slate-500">Файлов из архива:</span><span class="font-semibold text-slate-900">${state.zipPreparedFiles.length}</span></div>
             <div class="flex justify-between gap-2"><span class="text-slate-500">Режим:</span><span class="font-medium text-slate-900 text-right">${escapeHtml(modeLabel)}</span></div>
-            <div class="flex justify-between gap-2"><span class="text-slate-500">Резервная копия:</span><span class="font-mono text-right ${willBackup ? 'text-indigo-700 font-medium' : 'text-slate-500'}">${willBackup ? escapeHtml(plannedFolder) : (state.isEmptyRepo || nonBackupCount === 0 ? 'Пропущена (репозиторий пустой)' : 'Отключена')}</span></div>
+            <div class="flex justify-between gap-2"><span class="text-slate-500">Бэкап старых файлов:</span><span class="font-mono text-right ${plannedOldFolder ? 'text-slate-800 font-medium' : 'text-slate-500'}">${plannedOldFolder ? escapeHtml(plannedOldFolder) : (el.chkCreateBackup.checked ? 'Пропущен (репозиторий пустой)' : 'Отключён')}</span></div>
+            <div class="flex justify-between gap-2"><span class="text-slate-500">Бэкап новой версии:</span><span class="font-mono text-right ${plannedNewFolder ? 'text-indigo-700 font-medium' : 'text-slate-500'}">${plannedNewFolder ? escapeHtml(plannedNewFolder) : 'Отключён'}</span></div>
             <div class="flex justify-between gap-2"><span class="text-slate-500">Коммит:</span><span class="font-medium text-slate-900 text-right">${escapeHtml(commitMsg)}</span></div>
           </div>
           <p class="text-xs text-slate-500">Резервное копирование и обновление файлов будут выполнены одним коммитом через GitHub Git Data API.</p>
@@ -2108,6 +2147,7 @@
         const branch = state.selectedBranch;
         const commitMsg = el.commitMessageInput.value.trim() || 'Update from ZIP';
         const mode = getUpdateMode();
+        const wasEmptyRepo = state.isEmptyRepo;
 
         const steps = [
           { label: 'Получение состояния ветки', status: 'pending', detail: '' },
@@ -2143,7 +2183,7 @@
               'upload'
             );
 
-            if (state.zipPreparedFiles.length === 1) {
+            if (state.zipPreparedFiles.length === 1 && !el.chkBackupNewVersion.checked) {
               const sha = initResp.commit.sha;
               const htmlUrl = initResp.commit.html_url || `${state.selectedRepo.html_url}/commit/${sha}`;
               steps.forEach((_, i) => updateSteps(i, 'done'));
@@ -2229,12 +2269,15 @@
             });
           }
 
+          const backupPlan = planBackupVersions(!wasEmptyRepo && existingRootFiles.length > 0);
+          const backupTs = formatBackupTimestamp();
+
           // Backup current root files (reusing existing blob SHAs, skipping _backups/)
-          let createdBackupFolder = null;
-          if (el.chkCreateBackup.checked && existingRootFiles.length > 0) {
-            createdBackupFolder = buildBackupFolderName(el.backupVersionInput.value);
+          let createdOldBackupFolder = null;
+          if (backupPlan.wantOld) {
+            createdOldBackupFolder = buildBackupFolderName(backupPlan.oldVer, backupTs);
             for (const b of existingRootFiles) {
-              const backupPath = `${BACKUPS_DIR}/${createdBackupFolder}/${b.path}`;
+              const backupPath = `${BACKUPS_DIR}/${createdOldBackupFolder}/${b.path}`;
               treeMap.set(backupPath, {
                 path: backupPath,
                 mode: b.mode,
@@ -2244,10 +2287,11 @@
             }
           }
 
-          // In merge mode, preserve existing root files not overwritten by ZIP
+          // Build resulting root files map (merge or replace)
+          const resultingRootMap = new Map();
           if (mode === 'merge') {
             for (const b of existingRootFiles) {
-              treeMap.set(b.path, {
+              resultingRootMap.set(b.path, {
                 path: b.path,
                 mode: b.mode,
                 type: 'blob',
@@ -2255,10 +2299,28 @@
               });
             }
           }
-
-          // Add / overwrite files from ZIP
           for (const u of uploadedBlobs) {
-            treeMap.set(u.path, u);
+            resultingRootMap.set(u.path, u);
+          }
+
+          // Add resulting root files to tree
+          for (const entry of resultingRootMap.values()) {
+            treeMap.set(entry.path, entry);
+          }
+
+          // Immediately save the new version into _backups/ reusing the same blob SHAs
+          let createdNewBackupFolder = null;
+          if (backupPlan.wantNew && resultingRootMap.size > 0) {
+            createdNewBackupFolder = buildBackupFolderName(backupPlan.newVer, backupTs);
+            for (const entry of resultingRootMap.values()) {
+              const newBackupPath = `${BACKUPS_DIR}/${createdNewBackupFolder}/${entry.path}`;
+              treeMap.set(newBackupPath, {
+                path: newBackupPath,
+                mode: entry.mode,
+                type: 'blob',
+                sha: entry.sha,
+              });
+            }
           }
 
           const newTreeEntries = Array.from(treeMap.values());
@@ -2273,7 +2335,8 @@
             },
             'upload'
           );
-          updateSteps(2, 'done', createdBackupFolder ? `бэкап: ${createdBackupFolder}` : 'готово');
+          const createdFolders = [createdOldBackupFolder, createdNewBackupFolder].filter(Boolean);
+          updateSteps(2, 'done', createdFolders.length > 0 ? `бэкап: ${createdFolders.join(', ')}` : 'готово');
 
           // 5. Create commit & update ref
           updateSteps(3, 'active', 'создание коммита');
@@ -2305,8 +2368,11 @@
 
           setUploadProgress(100, 'Коммит успешно загружен на GitHub!');
           const commitUrl = `${state.selectedRepo.html_url}/commit/${newCommit.sha}`;
-          const details = createdBackupFolder
-            ? `Загружено файлов: ${totalFiles}. Резервная копия сохранена в ${BACKUPS_DIR}/${createdBackupFolder}/ (SHA коммита: ${newCommit.sha.slice(0, 7)}).`
+          const backupNotes = [];
+          if (createdOldBackupFolder) backupNotes.push(`старые файлы → ${BACKUPS_DIR}/${createdOldBackupFolder}/`);
+          if (createdNewBackupFolder) backupNotes.push(`новая версия → ${BACKUPS_DIR}/${createdNewBackupFolder}/`);
+          const details = backupNotes.length > 0
+            ? `Загружено файлов: ${totalFiles}. Бэкапы: ${backupNotes.join('; ')} (SHA коммита: ${newCommit.sha.slice(0, 7)}).`
             : `Загружено файлов: ${totalFiles} (SHA коммита: ${newCommit.sha.slice(0, 7)}).`;
 
           showUploadSuccess(newCommit.sha, commitUrl, details);
@@ -2929,6 +2995,7 @@
 
       el.chkStripRoot.addEventListener('change', refreshZipPreview);
       el.chkCreateBackup.addEventListener('change', updateBackupFolderPreview);
+      el.chkBackupNewVersion.addEventListener('change', updateBackupFolderPreview);
       el.backupVersionInput.addEventListener('input', updateBackupFolderPreview);
       document.querySelectorAll('input[name="updateMode"]').forEach((radio) => {
         radio.addEventListener('change', refreshZipPreview);
