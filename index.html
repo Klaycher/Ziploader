@@ -320,17 +320,80 @@
                         </div>
                       </label>
 
-                      <div id="backupVersionBlock" class="pt-1 space-y-2">
-                        <div class="flex items-center gap-2">
-                          <label for="backupVersionInput" class="text-xs font-medium text-slate-600 shrink-0">Версия:</label>
-                          <input
-                            id="backupVersionInput"
-                            type="text"
-                            value="v1"
-                            placeholder="v1"
-                            class="w-28 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                          />
+                      <div id="backupVersionBlock" class="pt-2 border-t border-slate-200/70 space-y-3">
+                        <!-- Version Step Setting (saved on device) -->
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                          <div class="flex items-center gap-2">
+                            <label for="versionStepInput" class="text-xs font-medium text-slate-600 shrink-0">Шаг версии:</label>
+                            <input
+                              id="versionStepInput"
+                              type="text"
+                              inputmode="decimal"
+                              value="1"
+                              placeholder="0.1"
+                              class="w-20 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            />
+                          </div>
+                          <div class="flex items-center gap-1">
+                            <button type="button" data-step-preset="0.1" class="px-2 py-1 rounded-md border border-slate-200 bg-white hover:bg-indigo-50 hover:border-indigo-300 text-[11px] font-mono text-slate-600 transition">0.1</button>
+                            <button type="button" data-step-preset="0.5" class="px-2 py-1 rounded-md border border-slate-200 bg-white hover:bg-indigo-50 hover:border-indigo-300 text-[11px] font-mono text-slate-600 transition">0.5</button>
+                            <button type="button" data-step-preset="1" class="px-2 py-1 rounded-md border border-slate-200 bg-white hover:bg-indigo-50 hover:border-indigo-300 text-[11px] font-mono text-slate-600 transition">1</button>
+                          </div>
                         </div>
+
+                        <!-- Old Version Fields -->
+                        <div id="oldBackupFieldsRow" class="space-y-1.5 bg-white rounded-lg border border-slate-200 p-2.5">
+                          <span class="text-[11px] font-semibold uppercase tracking-wide text-slate-500 block">Старая версия (до обновления)</span>
+                          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                            <input
+                              id="oldBackupVersionInput"
+                              type="text"
+                              value="v1"
+                              placeholder="v1.0"
+                              aria-label="Версия старого бэкапа"
+                              class="sm:col-span-4 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            />
+                            <input
+                              id="oldBackupNameInput"
+                              type="text"
+                              placeholder="Название (напр. до-обновления)"
+                              aria-label="Название старого бэкапа"
+                              class="sm:col-span-8 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            />
+                          </div>
+                        </div>
+
+                        <!-- New Version Fields -->
+                        <div id="newBackupFieldsRow" class="space-y-1.5 bg-white rounded-lg border border-indigo-200/80 p-2.5">
+                          <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-semibold uppercase tracking-wide text-indigo-600">Новая версия (после обновления)</span>
+                            <button id="btnBumpNewVersion" type="button" class="text-[11px] font-mono font-medium px-2 py-0.5 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition">
+                              +1
+                            </button>
+                          </div>
+                          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                            <input
+                              id="newBackupVersionInput"
+                              type="text"
+                              value="v2"
+                              placeholder="v1.1"
+                              aria-label="Версия нового бэкапа"
+                              class="sm:col-span-4 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            />
+                            <input
+                              id="newBackupNameInput"
+                              type="text"
+                              placeholder="Название (напр. релиз-дизайна)"
+                              aria-label="Название нового бэкапа"
+                              class="sm:col-span-8 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            />
+                          </div>
+                          <div id="versionSuggestionRow" class="hidden flex items-center justify-between gap-2 pt-0.5 text-[11px] text-slate-500">
+                            <span id="versionSuggestionText"></span>
+                            <button id="btnApplyVersionSuggestion" type="button" class="text-indigo-600 hover:text-indigo-800 font-medium underline shrink-0">Применить</button>
+                          </div>
+                        </div>
+
                         <div id="backupFolderPreview" class="text-xs text-slate-600 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 font-mono break-all space-y-1"></div>
                       </div>
                     </div>
@@ -590,9 +653,9 @@
               <span class="text-xs text-slate-500">Позволит вернуться к текущему состоянию, если откат не подойдёт</span>
             </div>
           </label>
-          <div id="restorePreBackupVersionWrap" class="flex items-center gap-2 pl-6">
-            <label for="restoreBackupVersionInput" class="text-xs font-medium text-slate-600">Версия бэкапа:</label>
-            <input id="restoreBackupVersionInput" type="text" value="v1" class="w-24 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <div id="restorePreBackupVersionWrap" class="grid grid-cols-1 sm:grid-cols-12 gap-2 pl-6">
+            <input id="restoreBackupVersionInput" type="text" value="v1" placeholder="v1.0" aria-label="Версия бэкапа перед откатом" class="sm:col-span-4 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <input id="restoreBackupNameInput" type="text" placeholder="Название (напр. перед-откатом)" aria-label="Название бэкапа перед откатом" class="sm:col-span-8 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
         </div>
 
@@ -681,6 +744,7 @@
       'use strict';
 
       const STORAGE_KEY = 'gh_zip_manager_pat_v1';
+      const STEP_STORAGE_KEY = 'gh_zip_manager_version_step_v1';
       const API_BASE = 'https://api.github.com';
       const BACKUPS_DIR = '_backups';
 
@@ -699,7 +763,11 @@
         currentTreeBlobs: [], // { path, mode, sha, size }
         treeTruncated: false,
         backups: [], // { folderName, dateStr, timeStr, version, files: [...] }
+        versionStep: '1',
+        latestBackupVersionNum: null,
+        latestBackupDecimals: 0,
         nextBackupVersion: 'v1',
+        suggestedNewVersion: null,
         activeTab: 'upload', // 'upload' | 'backups'
         // ZIP state
         zipFile: null,
@@ -782,7 +850,17 @@
         chkCreateBackup: document.getElementById('chkCreateBackup'),
         chkBackupNewVersion: document.getElementById('chkBackupNewVersion'),
         backupVersionBlock: document.getElementById('backupVersionBlock'),
-        backupVersionInput: document.getElementById('backupVersionInput'),
+        versionStepInput: document.getElementById('versionStepInput'),
+        oldBackupFieldsRow: document.getElementById('oldBackupFieldsRow'),
+        oldBackupVersionInput: document.getElementById('oldBackupVersionInput'),
+        oldBackupNameInput: document.getElementById('oldBackupNameInput'),
+        newBackupFieldsRow: document.getElementById('newBackupFieldsRow'),
+        newBackupVersionInput: document.getElementById('newBackupVersionInput'),
+        newBackupNameInput: document.getElementById('newBackupNameInput'),
+        btnBumpNewVersion: document.getElementById('btnBumpNewVersion'),
+        versionSuggestionRow: document.getElementById('versionSuggestionRow'),
+        versionSuggestionText: document.getElementById('versionSuggestionText'),
+        btnApplyVersionSuggestion: document.getElementById('btnApplyVersionSuggestion'),
         backupFolderPreview: document.getElementById('backupFolderPreview'),
         commitMessageInput: document.getElementById('commitMessageInput'),
 
@@ -851,6 +929,7 @@
         chkBackupBeforeRestore: document.getElementById('chkBackupBeforeRestore'),
         restorePreBackupVersionWrap: document.getElementById('restorePreBackupVersionWrap'),
         restoreBackupVersionInput: document.getElementById('restoreBackupVersionInput'),
+        restoreBackupNameInput: document.getElementById('restoreBackupNameInput'),
         restoreCommitMsgInput: document.getElementById('restoreCommitMsgInput'),
         btnCancelConfirmRestore: document.getElementById('btnCancelConfirmRestore'),
         btnExecuteRestore: document.getElementById('btnExecuteRestore'),
@@ -925,32 +1004,128 @@
         return `${yyyy}-${mm}-${dd}_${hh}-${min}-${ss}`;
       }
 
-      function sanitizeVersion(v) {
-        const cleaned = String(v || '').trim().replace(/[^a-zA-Z0-9._-]/g, '');
-        return cleaned || state.nextBackupVersion || 'v1';
-      }
-
-      function incrementVersionLabel(versionStr) {
-        const clean = sanitizeVersion(versionStr);
-        const match = clean.match(/^(.*?)(\d+)$/);
-        if (match) {
-          return `${match[1]}${parseInt(match[2], 10) + 1}`;
+      function parseVersionStep(rawStep) {
+        const normalized = String(rawStep || '').trim().replace(',', '.');
+        const num = Number(normalized);
+        if (!normalized || Number.isNaN(num) || num <= 0) {
+          return { text: '1', value: 1, decimals: 0 };
         }
-        return `${clean}_new`;
+        const dotIdx = normalized.indexOf('.');
+        const decimals = dotIdx >= 0 ? Math.min(4, normalized.length - dotIdx - 1) : 0;
+        return { text: normalized, value: num, decimals };
       }
 
-      function buildBackupFolderName(versionInput, ts = null) {
+      function formatVersionNumber(num, decimals) {
+        const d = Math.max(0, Math.min(4, decimals));
+        const scale = Math.pow(10, d);
+        const rounded = Math.round(num * scale) / scale;
+        return rounded.toFixed(d);
+      }
+
+      function addVersionStep(versionStr, stepStr = state.versionStep) {
+        const step = parseVersionStep(stepStr);
+        const clean = String(versionStr || '').trim();
+        const match = clean.match(/^(.*?)(\d+(?:\.\d+)?)$/);
+        if (match) {
+          const prefix = match[1] || 'v';
+          const numStr = match[2];
+          const numDot = numStr.indexOf('.');
+          const numDecimals = numDot >= 0 ? numStr.length - numDot - 1 : 0;
+          const decimals = Math.max(numDecimals, step.decimals);
+          const scale = Math.pow(10, decimals);
+          const sum = (Math.round(Number(numStr) * scale) + Math.round(step.value * scale)) / scale;
+          return `${prefix}${formatVersionNumber(sum, decimals)}`;
+        }
+        return `${clean || 'v1'}_${step.text}`;
+      }
+
+      function computeSuggestedBaseVersion() {
+        const step = parseVersionStep(state.versionStep);
+        if (state.latestBackupVersionNum === null) {
+          return `v${formatVersionNumber(1, step.decimals)}`;
+        }
+        const decimals = Math.max(state.latestBackupDecimals || 0, step.decimals);
+        const scale = Math.pow(10, decimals);
+        const nextNum = (Math.round(state.latestBackupVersionNum * scale) + Math.round(step.value * scale)) / scale;
+        return `v${formatVersionNumber(nextNum, decimals)}`;
+      }
+
+      function sanitizeVersion(v, fallback = null) {
+        const cleaned = String(v || '').trim().replace(',', '.').replace(/[^a-zA-Z0-9._-]/g, '');
+        return cleaned || fallback || state.nextBackupVersion || 'v1';
+      }
+
+      function sanitizeBackupName(name) {
+        return String(name || '')
+          .trim()
+          .replace(/\s+/g, '-')
+          .replace(/[\/\\:*?"<>|]/g, '')
+          .replace(/-+/g, '-')
+          .replace(/^-|-$/g, '')
+          .slice(0, 60);
+      }
+
+      function buildBackupFolderName(versionInput, customName = '', ts = null) {
         const ver = sanitizeVersion(versionInput);
-        return `${ts || formatBackupTimestamp()}_${ver}`;
+        const label = sanitizeBackupName(customName);
+        const suffix = label ? `${ver}_${label}` : ver;
+        return `${ts || formatBackupTimestamp()}_${suffix}`;
+      }
+
+      function syncSuggestedVersions(forceOverwrite = true) {
+        const step = parseVersionStep(state.versionStep);
+        state.nextBackupVersion = computeSuggestedBaseVersion();
+        const nonBackupCount = getCurrentNonBackupBlobs().length;
+        const hasOldFiles = !state.isEmptyRepo && nonBackupCount > 0;
+        const wantOld = el.chkCreateBackup.checked && hasOldFiles;
+
+        const suggestedOld = state.nextBackupVersion;
+        const suggestedNew = wantOld ? addVersionStep(suggestedOld, step.text) : state.nextBackupVersion;
+
+        if (forceOverwrite) {
+          el.oldBackupVersionInput.value = suggestedOld;
+          el.newBackupVersionInput.value = suggestedNew;
+        }
+
+        if (el.btnBumpNewVersion) {
+          el.btnBumpNewVersion.textContent = `+${step.text}`;
+          el.btnBumpNewVersion.title = `Увеличить новую версию на шаг ${step.text}`;
+        }
+
+        updateVersionSuggestionBanner();
+        updateBackupFolderPreview();
+      }
+
+      function updateVersionSuggestionBanner() {
+        const step = parseVersionStep(state.versionStep);
+        const nonBackupCount = getCurrentNonBackupBlobs().length;
+        const hasOldFiles = !state.isEmptyRepo && nonBackupCount > 0;
+        const wantOld = el.chkCreateBackup.checked && hasOldFiles;
+
+        const expectedNew = wantOld
+          ? addVersionStep(el.oldBackupVersionInput.value || state.nextBackupVersion, step.text)
+          : state.nextBackupVersion;
+
+        state.suggestedNewVersion = expectedNew;
+        const currentNew = el.newBackupVersionInput.value.trim();
+
+        if (el.chkBackupNewVersion.checked && expectedNew && currentNew !== expectedNew) {
+          el.versionSuggestionText.textContent = `Рекомендуемая версия по шагу +${step.text}: ${expectedNew}`;
+          el.versionSuggestionRow.classList.remove('hidden');
+        } else {
+          el.versionSuggestionRow.classList.add('hidden');
+        }
       }
 
       function planBackupVersions(hasOldFiles) {
         const wantOld = el.chkCreateBackup.checked && !state.isEmptyRepo && hasOldFiles;
         const wantNew = el.chkBackupNewVersion.checked;
-        const baseVer = sanitizeVersion(el.backupVersionInput.value);
-        const oldVer = wantOld ? baseVer : null;
-        const newVer = wantNew ? (wantOld ? incrementVersionLabel(baseVer) : baseVer) : null;
-        return { wantOld, wantNew, oldVer, newVer };
+        const oldVer = wantOld ? sanitizeVersion(el.oldBackupVersionInput.value, state.nextBackupVersion) : null;
+        const oldName = wantOld ? sanitizeBackupName(el.oldBackupNameInput.value) : '';
+        const fallbackNew = wantOld ? addVersionStep(oldVer, state.versionStep) : state.nextBackupVersion;
+        const newVer = wantNew ? sanitizeVersion(el.newBackupVersionInput.value, fallbackNew) : null;
+        const newName = wantNew ? sanitizeBackupName(el.newBackupNameInput.value) : '';
+        return { wantOld, wantNew, oldVer, oldName, newVer, newName };
       }
 
       function showToast(message, type = 'info') {
@@ -1653,7 +1828,8 @@
             state.currentTreeBlobs = [];
             state.treeTruncated = false;
             state.backups = [];
-            state.nextBackupVersion = 'v1';
+            state.latestBackupVersionNum = null;
+            state.latestBackupDecimals = 0;
 
             el.branchSelect.innerHTML = `<option value="${escapeHtml(state.selectedBranch)}">${escapeHtml(state.selectedBranch)} (пустая)</option>`;
             el.branchEmptyBadge.classList.remove('hidden');
@@ -1661,8 +1837,7 @@
             el.branchFilesCount.textContent = 'Файлов в корне: 0';
             el.branchBackupsCount.textContent = 'Резервных копий: 0';
             el.tabBackupsBadge.textContent = '0';
-            el.backupVersionInput.value = 'v1';
-            updateBackupFolderPreview();
+            syncSuggestedVersions(true);
             renderBackupsList();
             refreshZipPreview();
             return;
@@ -1727,8 +1902,7 @@
           el.tabBackupsBadge.textContent = String(state.backups.length);
           el.branchTruncatedBadge.classList.toggle('hidden', !state.treeTruncated);
 
-          el.backupVersionInput.value = state.nextBackupVersion;
-          updateBackupFolderPreview();
+          syncSuggestedVersions(true);
           renderBackupsList();
           refreshZipPreview();
         } catch (err) {
@@ -1752,7 +1926,8 @@
       function parseBackupsFromTree() {
         const prefix = `${BACKUPS_DIR}/`;
         const groups = new Map();
-        let maxVersionNum = 0;
+        let maxVersionNum = null;
+        let maxVersionDecimals = 0;
 
         for (const blob of state.currentTreeBlobs) {
           if (!blob.path.startsWith(prefix)) continue;
@@ -1776,26 +1951,38 @@
 
         const backups = [];
         for (const [folderName, files] of groups.entries()) {
-          // Expected format: YYYY-MM-DD_HH-MM-SS_v1
+          // Expected format: YYYY-MM-DD_HH-MM-SS_v1.2 or YYYY-MM-DD_HH-MM-SS_v1.2_custom-name
           let dateStr = '';
           let timeStr = '';
           let version = '';
+          let label = '';
 
           const matchFull = folderName.match(/^(\d{4}-\d{2}-\d{2})_(\d{2}-\d{2}-\d{2})_(.+)$/);
           if (matchFull) {
             dateStr = matchFull[1];
             timeStr = matchFull[2].replace(/-/g, ':');
-            version = matchFull[3];
+            const tail = matchFull[3];
+            const tailMatch = tail.match(/^([a-zA-Z]*\d+(?:\.\d+)?)(?:_(.+))?$/);
+            if (tailMatch) {
+              version = tailMatch[1];
+              label = tailMatch[2] || '';
+            } else {
+              version = tail;
+            }
           } else {
-            const matchVer = folderName.match(/(v\d+)$/i);
+            const matchVer = folderName.match(/(v\d+(?:\.\d+)?)/i);
             version = matchVer ? matchVer[1] : '—';
           }
 
-          const verNumMatch = folderName.match(/(?:^|_)v(\d+)$/i);
+          const verNumMatch = version.match(/^v?(\d+(?:\.\d+)?)$/i);
           if (verNumMatch) {
-            const num = parseInt(verNumMatch[1], 10);
-            if (!Number.isNaN(num) && num > maxVersionNum) {
+            const numStr = verNumMatch[1];
+            const num = Number(numStr);
+            const dotIdx = numStr.indexOf('.');
+            const dec = dotIdx >= 0 ? numStr.length - dotIdx - 1 : 0;
+            if (!Number.isNaN(num) && (maxVersionNum === null || num > maxVersionNum)) {
               maxVersionNum = num;
+              maxVersionDecimals = dec;
             }
           }
 
@@ -1804,6 +1991,7 @@
             dateStr,
             timeStr,
             version,
+            label,
             files,
           });
         }
@@ -1811,7 +1999,9 @@
         // Sort newest first by folderName descending
         backups.sort((a, b) => b.folderName.localeCompare(a.folderName));
         state.backups = backups;
-        state.nextBackupVersion = `v${maxVersionNum + 1}`;
+        state.latestBackupVersionNum = maxVersionNum;
+        state.latestBackupDecimals = maxVersionDecimals;
+        state.nextBackupVersion = computeSuggestedBaseVersion();
       }
 
       // --- ZIP Handling ---
@@ -1929,6 +2119,8 @@
       function updateBackupFolderPreview() {
         const anyBackupChecked = el.chkCreateBackup.checked || el.chkBackupNewVersion.checked;
         el.backupVersionBlock.classList.toggle('hidden', !anyBackupChecked);
+        el.oldBackupFieldsRow.classList.toggle('hidden', !el.chkCreateBackup.checked);
+        el.newBackupFieldsRow.classList.toggle('hidden', !el.chkBackupNewVersion.checked);
 
         if (!anyBackupChecked) return;
 
@@ -1938,14 +2130,16 @@
 
         if (el.chkCreateBackup.checked) {
           if (plan.wantOld) {
-            lines.push(`<div><span class="font-sans text-slate-500">Старые файлы:</span> ${BACKUPS_DIR}/ГГГГ-ММ-ДД_ЧЧ-ММ-СС_${escapeHtml(plan.oldVer)}/ (${nonBackupCount} файл.)</div>`);
+            const oldSuffix = plan.oldName ? `${plan.oldVer}_${plan.oldName}` : plan.oldVer;
+            lines.push(`<div><span class="font-sans text-slate-500">Старые файлы:</span> ${BACKUPS_DIR}/ГГГГ-ММ-ДД_ЧЧ-ММ-СС_${escapeHtml(oldSuffix)}/ (${nonBackupCount} файл.)</div>`);
           } else {
             lines.push('<div class="font-sans text-amber-700">Старые файлы: репозиторий пустой — шаг пропущен.</div>');
           }
         }
 
         if (plan.wantNew) {
-          lines.push(`<div><span class="font-sans text-indigo-600 font-medium">Новая версия:</span> ${BACKUPS_DIR}/ГГГГ-ММ-ДД_ЧЧ-ММ-СС_${escapeHtml(plan.newVer)}/</div>`);
+          const newSuffix = plan.newName ? `${plan.newVer}_${plan.newName}` : plan.newVer;
+          lines.push(`<div><span class="font-sans text-indigo-600 font-medium">Новая версия:</span> ${BACKUPS_DIR}/ГГГГ-ММ-ДД_ЧЧ-ММ-СС_${escapeHtml(newSuffix)}/</div>`);
         }
 
         el.backupFolderPreview.innerHTML = lines.join('');
@@ -2094,8 +2288,8 @@
         const nonBackupCount = getCurrentNonBackupBlobs().length;
         const plan = planBackupVersions(nonBackupCount > 0);
         const ts = formatBackupTimestamp();
-        const plannedOldFolder = plan.wantOld ? `${BACKUPS_DIR}/${buildBackupFolderName(plan.oldVer, ts)}/` : null;
-        const plannedNewFolder = plan.wantNew ? `${BACKUPS_DIR}/${buildBackupFolderName(plan.newVer, ts)}/` : null;
+        const plannedOldFolder = plan.wantOld ? `${BACKUPS_DIR}/${buildBackupFolderName(plan.oldVer, plan.oldName, ts)}/` : null;
+        const plannedNewFolder = plan.wantNew ? `${BACKUPS_DIR}/${buildBackupFolderName(plan.newVer, plan.newName, ts)}/` : null;
         const commitMsg = el.commitMessageInput.value.trim() || 'Update from ZIP';
 
         el.confirmUploadSummary.innerHTML = `
@@ -2275,7 +2469,7 @@
           // Backup current root files (reusing existing blob SHAs, skipping _backups/)
           let createdOldBackupFolder = null;
           if (backupPlan.wantOld) {
-            createdOldBackupFolder = buildBackupFolderName(backupPlan.oldVer, backupTs);
+            createdOldBackupFolder = buildBackupFolderName(backupPlan.oldVer, backupPlan.oldName, backupTs);
             for (const b of existingRootFiles) {
               const backupPath = `${BACKUPS_DIR}/${createdOldBackupFolder}/${b.path}`;
               treeMap.set(backupPath, {
@@ -2311,7 +2505,7 @@
           // Immediately save the new version into _backups/ reusing the same blob SHAs
           let createdNewBackupFolder = null;
           if (backupPlan.wantNew && resultingRootMap.size > 0) {
-            createdNewBackupFolder = buildBackupFolderName(backupPlan.newVer, backupTs);
+            createdNewBackupFolder = buildBackupFolderName(backupPlan.newVer, backupPlan.newName, backupTs);
             for (const entry of resultingRootMap.values()) {
               const newBackupPath = `${BACKUPS_DIR}/${createdNewBackupFolder}/${entry.path}`;
               treeMap.set(newBackupPath, {
@@ -2376,6 +2570,8 @@
             : `Загружено файлов: ${totalFiles} (SHA коммита: ${newCommit.sha.slice(0, 7)}).`;
 
           showUploadSuccess(newCommit.sha, commitUrl, details);
+          el.oldBackupNameInput.value = '';
+          el.newBackupNameInput.value = '';
           clearZipSelection();
           await loadBranchesAndTree(branch);
           trackGitHubPagesUpdate(owner, repoName, branch, newCommit.sha, el.uploadPagesStatusBox);
@@ -2430,6 +2626,7 @@
                 <div class="min-w-0">
                   <div class="flex items-center gap-2 flex-wrap">
                     <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 font-mono">${escapeHtml(b.version)}</span>
+                    ${b.label ? `<span class="px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">${escapeHtml(b.label)}</span>` : ''}
                     <span class="text-sm font-semibold text-slate-900">${dateInfo}</span>
                   </div>
                   <div class="mt-1 flex items-center gap-3 text-xs text-slate-500 flex-wrap">
@@ -2480,6 +2677,7 @@
       function openRestoreConfirmModal(backupObj) {
         state.pendingRestoreBackup = backupObj;
         el.restoreBackupVersionInput.value = state.nextBackupVersion;
+        el.restoreBackupNameInput.value = '';
         el.chkBackupBeforeRestore.checked = true;
         el.restorePreBackupVersionWrap.classList.remove('hidden');
         el.restoreCommitMsgInput.value = `Restore from backup ${backupObj.folderName}`;
@@ -2507,6 +2705,7 @@
         const commitMsg = el.restoreCommitMsgInput.value.trim() || `Restore from backup ${backupObj.folderName}`;
         const saveCurrentFirst = el.chkBackupBeforeRestore.checked;
         const preBackupVersion = el.restoreBackupVersionInput.value;
+        const preBackupName = el.restoreBackupNameInput.value;
 
         const steps = [
           { label: 'Получение дерева ветки', status: 'pending', detail: '' },
@@ -2565,7 +2764,7 @@
           // 2. Optionally backup current root files before rollback
           let preBackupFolder = null;
           if (saveCurrentFirst && existingRootFiles.length > 0) {
-            preBackupFolder = buildBackupFolderName(preBackupVersion);
+            preBackupFolder = buildBackupFolderName(preBackupVersion, preBackupName);
             for (const b of existingRootFiles) {
               const p = `${BACKUPS_DIR}/${preBackupFolder}/${b.path}`;
               treeMap.set(p, {
@@ -2993,10 +3192,65 @@
         if (file) handleZipFile(file);
       });
 
+      function applyVersionStep(rawVal, showNotice = false) {
+        const parsed = parseVersionStep(rawVal);
+        state.versionStep = parsed.text;
+        el.versionStepInput.value = parsed.text;
+        safeStorageSet(STEP_STORAGE_KEY, parsed.text);
+        syncSuggestedVersions(true);
+        if (showNotice) {
+          showToast(`Шаг версии «${parsed.text}» сохранён на устройстве`, 'info');
+        }
+      }
+
       el.chkStripRoot.addEventListener('change', refreshZipPreview);
-      el.chkCreateBackup.addEventListener('change', updateBackupFolderPreview);
-      el.chkBackupNewVersion.addEventListener('change', updateBackupFolderPreview);
-      el.backupVersionInput.addEventListener('input', updateBackupFolderPreview);
+      el.chkCreateBackup.addEventListener('change', () => syncSuggestedVersions(true));
+      el.chkBackupNewVersion.addEventListener('change', () => syncSuggestedVersions(true));
+
+      el.versionStepInput.addEventListener('input', () => {
+        const raw = el.versionStepInput.value.trim().replace(',', '.');
+        const num = Number(raw);
+        if (raw && !Number.isNaN(num) && num > 0) {
+          state.versionStep = raw;
+          safeStorageSet(STEP_STORAGE_KEY, raw);
+          syncSuggestedVersions(true);
+        }
+      });
+      el.versionStepInput.addEventListener('blur', () => {
+        applyVersionStep(el.versionStepInput.value, false);
+      });
+
+      document.querySelectorAll('[data-step-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          applyVersionStep(btn.getAttribute('data-step-preset'), true);
+        });
+      });
+
+      el.oldBackupVersionInput.addEventListener('input', () => {
+        updateVersionSuggestionBanner();
+        updateBackupFolderPreview();
+      });
+      el.oldBackupNameInput.addEventListener('input', updateBackupFolderPreview);
+      el.newBackupVersionInput.addEventListener('input', () => {
+        updateVersionSuggestionBanner();
+        updateBackupFolderPreview();
+      });
+      el.newBackupNameInput.addEventListener('input', updateBackupFolderPreview);
+
+      el.btnBumpNewVersion.addEventListener('click', () => {
+        const current = el.newBackupVersionInput.value.trim() || state.nextBackupVersion;
+        el.newBackupVersionInput.value = addVersionStep(current, state.versionStep);
+        updateVersionSuggestionBanner();
+        updateBackupFolderPreview();
+      });
+
+      el.btnApplyVersionSuggestion.addEventListener('click', () => {
+        if (state.suggestedNewVersion) {
+          el.newBackupVersionInput.value = state.suggestedNewVersion;
+          updateVersionSuggestionBanner();
+          updateBackupFolderPreview();
+        }
+      });
       document.querySelectorAll('input[name="updateMode"]').forEach((radio) => {
         radio.addEventListener('change', refreshZipPreview);
       });
@@ -3221,6 +3475,15 @@
       });
 
       // --- Init ---
+      const savedStep = safeStorageGet(STEP_STORAGE_KEY);
+      if (savedStep) {
+        const parsed = parseVersionStep(savedStep);
+        state.versionStep = parsed.text;
+        el.versionStepInput.value = parsed.text;
+      }
+      if (el.btnBumpNewVersion) {
+        el.btnBumpNewVersion.textContent = `+${parseVersionStep(state.versionStep).text}`;
+      }
       initPwaSupport();
       const savedToken = safeStorageGet(STORAGE_KEY);
       if (savedToken) {
