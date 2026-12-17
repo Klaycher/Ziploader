@@ -2,17 +2,8 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GitHub ZIP Менеджер</title>
-  <meta name="description" content="Управление репозиториями GitHub, загрузка ZIP-архивов и резервные копии" />
-  <meta name="theme-color" content="#4f46e5" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="GitHub ZIP" />
-  <link id="pwaIconLink" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230f172a'/%3E%3Cpath fill='%23ffffff' fill-rule='evenodd' clip-rule='evenodd' d='M96 36c-33.1 0-60 26.9-60 60.1 0 26.5 17.2 49.1 41 57 3 .6 4.1-1.3 4.1-2.9 0-1.4-.1-5.2-.1-10.2-16.7 3.6-20.2-8.1-20.2-8.1-2.7-6.9-6.7-8.8-6.7-8.8-5.4-3.7.4-3.6.4-3.6 6 .4 9.2 6.2 9.2 6.2 5.4 9.2 14 6.5 17.5 5 .5-3.9 2.1-6.5 3.8-8-13.3-1.5-27.3-6.7-27.3-29.7 0-6.6 2.3-11.9 6.2-16.1-.6-1.5-2.7-7.6.6-15.9 0 0 5-1.6 16.5 6.2 4.8-1.3 9.9-2 15-2s10.2.7 15 2c11.5-7.8 16.5-6.2 16.5-6.2 3.3 8.3 1.2 14.4.6 15.9 3.8 4.2 6.2 9.6 6.2 16.1 0 23.1-14 28.2-27.4 29.7 2.2 1.9 4.1 5.5 4.1 11.1 0 8-.1 14.5-.1 16.5 0 1.6 1.1 3.5 4.1 2.9 23.8-7.9 41-30.5 41-57C156 62.9 129.1 36 96 36z'/%3E%3C/svg%3E" />
-  <link id="pwaAppleIconLink" rel="apple-touch-icon" href="" />
-  <link id="pwaManifestLink" rel="manifest" href="" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -59,12 +50,7 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-        <button id="btnInstallPwa" type="button" title="Установить приложение на устройство" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs sm:text-sm font-medium transition">
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
-          <span class="hidden sm:inline">Установить</span>
-        </button>
-        <div id="headerAuthControls" class="hidden items-center gap-2 sm:gap-3 shrink-0">
+      <div id="headerAuthControls" class="hidden items-center gap-2 sm:gap-3 shrink-0">
         <div id="headerUserInfo" class="flex items-center gap-2 bg-slate-100 rounded-full py-1 pl-1 pr-3">
           <img id="headerUserAvatar" src="" alt="" class="w-6 h-6 rounded-full bg-slate-200 object-cover" />
           <span id="headerUserLogin" class="text-xs sm:text-sm font-medium text-slate-700 max-w-[120px] truncate"></span>
@@ -78,7 +64,6 @@
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
           <span class="hidden md:inline">Выйти</span>
         </button>
-        </div>
       </div>
     </div>
   </header>
@@ -587,47 +572,6 @@
     </div>
   </div>
 
-  <!-- Modal: Install on Android / PWA -->
-  <div id="modalInstallPwa" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full overflow-hidden">
-      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
-          </div>
-          <h3 class="text-base font-semibold text-slate-900">Установка на Android</h3>
-        </div>
-        <button id="btnCloseInstallModal" type="button" class="p-1 text-slate-400 hover:text-slate-600 rounded-lg">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-      <div class="p-6 space-y-4 text-sm text-slate-700">
-        <div id="pwaNativePromptBox" class="hidden p-4 rounded-xl bg-indigo-50 border border-indigo-200 space-y-3">
-          <p class="text-xs text-indigo-900 font-medium">Браузер поддерживает быструю установку этого приложения на главный экран.</p>
-          <button id="btnTriggerNativeInstall" type="button" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition shadow-sm">
-            Установить приложение сейчас
-          </button>
-        </div>
-
-        <div id="pwaManualGuideBox" class="space-y-3">
-          <p class="text-xs text-slate-600">Чтобы установить <strong>GitHub ZIP Менеджер</strong> как приложение на Android через Chrome или Edge:</p>
-          <ol class="list-decimal pl-5 space-y-2 text-xs text-slate-700">
-            <li>Откройте этот HTML-файл в <strong>Chrome на Android</strong> по HTTPS-ссылке (например, разместите его на GitHub Pages или другом хостинге).</li>
-            <li>Нажмите на меню браузера <strong>⋮</strong> (три точки в правом верхнем углу).</li>
-            <li>Выберите пункт <strong>«Добавить на главный экран»</strong> → <strong>«Установить»</strong>.</li>
-          </ol>
-          <div id="pwaProtocolNotice" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
-            Сейчас страница открыта не по HTTPS. Для установки полноценного приложения без адресной строки (PWA) разместите этот файл на HTTPS-адресе (например, через GitHub Pages).
-          </div>
-        </div>
-
-        <div class="flex items-center justify-end pt-2 border-t border-slate-100">
-          <button id="btnDismissInstallModal" type="button" class="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-sm font-medium text-slate-700 transition">Понятно</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- Toast Container -->
   <div id="toastContainer" class="fixed bottom-4 right-4 z-50 space-y-2 pointer-events-none"></div>
 
@@ -788,16 +732,6 @@
         restoreCommitMsgInput: document.getElementById('restoreCommitMsgInput'),
         btnCancelConfirmRestore: document.getElementById('btnCancelConfirmRestore'),
         btnExecuteRestore: document.getElementById('btnExecuteRestore'),
-
-        btnInstallPwa: document.getElementById('btnInstallPwa'),
-        modalInstallPwa: document.getElementById('modalInstallPwa'),
-        btnCloseInstallModal: document.getElementById('btnCloseInstallModal'),
-        btnDismissInstallModal: document.getElementById('btnDismissInstallModal'),
-        pwaNativePromptBox: document.getElementById('pwaNativePromptBox'),
-        btnTriggerNativeInstall: document.getElementById('btnTriggerNativeInstall'),
-        pwaProtocolNotice: document.getElementById('pwaProtocolNotice'),
-        pwaAppleIconLink: document.getElementById('pwaAppleIconLink'),
-        pwaManifestLink: document.getElementById('pwaManifestLink'),
 
         toastContainer: document.getElementById('toastContainer'),
       };
@@ -2294,165 +2228,16 @@
         }
       });
 
-      // --- PWA & Android Installability ---
-      let deferredInstallPrompt = null;
-
-      function createPwaIconDataUrl(size) {
-        try {
-          const canvas = document.createElement('canvas');
-          canvas.width = size;
-          canvas.height = size;
-          const ctx = canvas.getContext('2d');
-          if (!ctx) return '';
-
-          // Rounded dark-slate background
-          const r = Math.round(size * 0.22);
-          ctx.fillStyle = '#0f172a';
-          ctx.beginPath();
-          ctx.moveTo(r, 0);
-          ctx.lineTo(size - r, 0);
-          ctx.quadraticCurveTo(size, 0, size, r);
-          ctx.lineTo(size, size - r);
-          ctx.quadraticCurveTo(size, size, size - r, size);
-          ctx.lineTo(r, size);
-          ctx.quadraticCurveTo(0, size, 0, size - r);
-          ctx.lineTo(0, r);
-          ctx.quadraticCurveTo(0, 0, r, 0);
-          ctx.closePath();
-          ctx.fill();
-
-          // Indigo accent ring
-          ctx.strokeStyle = '#4f46e5';
-          ctx.lineWidth = Math.max(4, Math.round(size * 0.04));
-          ctx.strokeRect(
-            Math.round(size * 0.06),
-            Math.round(size * 0.06),
-            Math.round(size * 0.88),
-            Math.round(size * 0.88)
-          );
-
-          // Crisp "GH" + "ZIP" emblem
-          ctx.fillStyle = '#ffffff';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.font = `700 ${Math.round(size * 0.34)}px Inter, -apple-system, BlinkMacSystemFont, sans-serif`;
-          ctx.fillText('GH', size / 2, size * 0.41);
-
-          ctx.fillStyle = '#818cf8';
-          ctx.font = `700 ${Math.round(size * 0.20)}px Inter, -apple-system, BlinkMacSystemFont, sans-serif`;
-          ctx.fillText('ZIP', size / 2, size * 0.72);
-
-          return canvas.toDataURL('image/png');
-        } catch (_) {
-          return '';
-        }
-      }
-
-      function initPwaSupport() {
-        const icon192 = createPwaIconDataUrl(192);
-        const icon512 = createPwaIconDataUrl(512);
-
-        if (icon192 && el.pwaAppleIconLink) {
-          el.pwaAppleIconLink.href = icon192;
-        }
-
-        const startUrl = (window.location && window.location.href && window.location.protocol.startsWith('http'))
-          ? window.location.href.split('#')[0]
-          : './';
-
-        const icons = [];
-        if (icon192) icons.push({ src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' });
-        if (icon512) icons.push({ src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' });
-
-        const manifest = {
-          name: 'GitHub ZIP Менеджер',
-          short_name: 'GitHub ZIP',
-          description: 'Управление репозиториями GitHub, обновление через ZIP и резервные копии',
-          start_url: startUrl,
-          display: 'standalone',
-          orientation: 'portrait-primary',
-          background_color: '#f8fafc',
-          theme_color: '#4f46e5',
-          lang: 'ru',
-          icons,
-        };
-
-        try {
-          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-          const manifestUrl = URL.createObjectURL(blob);
-          if (el.pwaManifestLink) {
-            el.pwaManifestLink.href = manifestUrl;
-          }
-        } catch (_) {}
-
-        const isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
-          || window.navigator.standalone === true;
-
-        if (isStandalone && el.btnInstallPwa) {
-          el.btnInstallPwa.classList.add('hidden');
-        }
-
-        window.addEventListener('beforeinstallprompt', (e) => {
-          e.preventDefault();
-          deferredInstallPrompt = e;
-          if (el.btnInstallPwa) {
-            el.btnInstallPwa.classList.remove('hidden');
-          }
-          if (el.pwaNativePromptBox) {
-            el.pwaNativePromptBox.classList.remove('hidden');
-          }
-        });
-
-        window.addEventListener('appinstalled', () => {
-          deferredInstallPrompt = null;
-          if (el.btnInstallPwa) el.btnInstallPwa.classList.add('hidden');
-          if (el.modalInstallPwa) el.modalInstallPwa.classList.add('hidden');
-          showToast('Приложение установлено на устройство!', 'success');
-        });
-      }
-
-      async function triggerNativeInstall() {
-        if (!deferredInstallPrompt) return;
-        try {
-          deferredInstallPrompt.prompt();
-          const choice = await deferredInstallPrompt.userChoice;
-          if (choice && choice.outcome === 'accepted') {
-            showToast('Установка приложения запущена...', 'success');
-            el.modalInstallPwa.classList.add('hidden');
-          }
-        } catch (_) {}
-        deferredInstallPrompt = null;
-        if (el.pwaNativePromptBox) el.pwaNativePromptBox.classList.add('hidden');
-      }
-
-      el.btnInstallPwa.addEventListener('click', () => {
-        if (deferredInstallPrompt) {
-          triggerNativeInstall();
-          return;
-        }
-        const isHttps = window.location && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
-        if (el.pwaProtocolNotice) {
-          el.pwaProtocolNotice.classList.toggle('hidden', isHttps);
-        }
-        el.modalInstallPwa.classList.remove('hidden');
-      });
-
-      el.btnTriggerNativeInstall.addEventListener('click', triggerNativeInstall);
-      el.btnCloseInstallModal.addEventListener('click', () => el.modalInstallPwa.classList.add('hidden'));
-      el.btnDismissInstallModal.addEventListener('click', () => el.modalInstallPwa.classList.add('hidden'));
-
       // Close modals on Escape key
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
           el.modalCreateRepo.classList.add('hidden');
           el.modalConfirmUpload.classList.add('hidden');
           el.modalConfirmRestore.classList.add('hidden');
-          el.modalInstallPwa.classList.add('hidden');
         }
       });
 
       // --- Init ---
-      initPwaSupport();
       const savedToken = safeStorageGet(STORAGE_KEY);
       if (savedToken) {
         el.tokenInput.value = savedToken;
