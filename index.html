@@ -230,10 +230,6 @@
               <div id="branchStatusStrip" class="mt-4 pt-3.5 border-t border-slate-100 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-600">
                 <span id="branchFilesCount">Файлов в корне: —</span>
                 <span id="branchBackupsCount">Резервных копий: —</span>
-                <a id="repoPagesLinkBadge" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1 text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-2 py-0.5 rounded-full font-medium transition">
-                  <span>GitHub Pages</span>
-                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-                </a>
                 <span id="branchEmptyBadge" class="hidden text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full font-medium">Репозиторий пустой (нет коммитов)</span>
                 <span id="branchTruncatedBadge" class="hidden text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full font-medium">Дерево репозитория частично усечено GitHub API</span>
               </div>
@@ -375,7 +371,7 @@
                 </div>
 
                 <!-- Upload Progress & Result -->
-                <div id="uploadProgressBox" class="hidden rounded-xl border border-indigo-200 bg-indigo-50/70 p-4 space-y-3">
+                <div id="uploadProgressBox" class="hidden rounded-xl border border-indigo-200 bg-indigo-50/70 p-4 space-y-2.5">
                   <div class="flex items-center justify-between text-xs font-medium text-indigo-900">
                     <span id="uploadProgressLabel">Подготовка...</span>
                     <span id="uploadProgressPercent">0%</span>
@@ -383,25 +379,22 @@
                   <div class="w-full h-2 bg-indigo-100 rounded-full overflow-hidden">
                     <div id="uploadProgressBar" class="h-full bg-indigo-600 transition-all duration-200" style="width: 0%"></div>
                   </div>
-                  <ol id="uploadStepsList" class="space-y-1.5 pt-1 text-xs"></ol>
                 </div>
 
                 <div id="uploadErrorBox" class="hidden rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700"></div>
 
-                <div id="uploadSuccessBox" class="hidden rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900 space-y-2.5">
+                <div id="uploadSuccessBox" class="hidden rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900 space-y-2">
                   <div class="flex items-center gap-2 font-semibold text-emerald-800">
                     <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                     <span id="uploadSuccessTitle">Изменения успешно отправлены на GitHub!</span>
                   </div>
                   <p id="uploadSuccessDetails" class="text-xs text-emerald-800/90"></p>
-                  <div class="flex flex-wrap items-center gap-2 pt-0.5">
+                  <div class="pt-1">
                     <a id="uploadCommitLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium transition">
                       <span>Открыть коммит на GitHub</span>
                       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                     </a>
                   </div>
-                  <!-- GitHub Pages Live Deployment Tracker -->
-                  <div id="uploadPagesStatusBox" class="hidden mt-2 pt-2.5 border-t border-emerald-200/80"></div>
                 </div>
 
                 <!-- Action Button -->
@@ -427,7 +420,7 @@
                   </div>
                 </div>
 
-                <div id="restoreProgressBox" class="hidden rounded-xl border border-indigo-200 bg-indigo-50/70 p-4 space-y-3">
+                <div id="restoreProgressBox" class="hidden rounded-xl border border-indigo-200 bg-indigo-50/70 p-4 space-y-2">
                   <div class="flex items-center justify-between text-xs font-medium text-indigo-900">
                     <span id="restoreProgressLabel">Восстановление...</span>
                     <span id="restoreProgressPercent">0%</span>
@@ -435,25 +428,22 @@
                   <div class="w-full h-2 bg-indigo-100 rounded-full overflow-hidden">
                     <div id="restoreProgressBar" class="h-full bg-indigo-600 transition-all duration-200" style="width: 0%"></div>
                   </div>
-                  <ol id="restoreStepsList" class="space-y-1.5 pt-1 text-xs"></ol>
                 </div>
 
                 <div id="restoreErrorBox" class="hidden rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700"></div>
 
-                <div id="restoreSuccessBox" class="hidden rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900 space-y-2.5">
+                <div id="restoreSuccessBox" class="hidden rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900 space-y-2">
                   <div class="flex items-center gap-2 font-semibold text-emerald-800">
                     <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                     <span>Версия успешно восстановлена!</span>
                   </div>
                   <p id="restoreSuccessDetails" class="text-xs text-emerald-800/90"></p>
-                  <div class="flex flex-wrap items-center gap-2 pt-0.5">
+                  <div class="pt-1">
                     <a id="restoreCommitLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium transition">
                       <span>Открыть коммит на GitHub</span>
                       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                     </a>
                   </div>
-                  <!-- GitHub Pages Live Deployment Tracker -->
-                  <div id="restorePagesStatusBox" class="hidden mt-2 pt-2.5 border-t border-emerald-200/80"></div>
                 </div>
 
                 <div id="backupsListContainer" class="space-y-3">
@@ -676,9 +666,6 @@
         newlyCreatedRepo: null,
         pendingRestoreBackup: null,
         isBusy: false,
-        pagesInfo: null,
-        pagesPollToken: 0,
-        pagesPollTimer: null,
       };
 
       // DOM References
@@ -719,7 +706,6 @@
         iconRefreshBranch: document.getElementById('iconRefreshBranch'),
         branchFilesCount: document.getElementById('branchFilesCount'),
         branchBackupsCount: document.getElementById('branchBackupsCount'),
-        repoPagesLinkBadge: document.getElementById('repoPagesLinkBadge'),
         branchEmptyBadge: document.getElementById('branchEmptyBadge'),
         branchTruncatedBadge: document.getElementById('branchTruncatedBadge'),
         branchErrorBox: document.getElementById('branchErrorBox'),
@@ -756,25 +742,21 @@
         uploadProgressLabel: document.getElementById('uploadProgressLabel'),
         uploadProgressPercent: document.getElementById('uploadProgressPercent'),
         uploadProgressBar: document.getElementById('uploadProgressBar'),
-        uploadStepsList: document.getElementById('uploadStepsList'),
         uploadErrorBox: document.getElementById('uploadErrorBox'),
         uploadSuccessBox: document.getElementById('uploadSuccessBox'),
         uploadSuccessTitle: document.getElementById('uploadSuccessTitle'),
         uploadSuccessDetails: document.getElementById('uploadSuccessDetails'),
         uploadCommitLink: document.getElementById('uploadCommitLink'),
-        uploadPagesStatusBox: document.getElementById('uploadPagesStatusBox'),
         btnPrepareUpload: document.getElementById('btnPrepareUpload'),
 
         restoreProgressBox: document.getElementById('restoreProgressBox'),
         restoreProgressLabel: document.getElementById('restoreProgressLabel'),
         restoreProgressPercent: document.getElementById('restoreProgressPercent'),
         restoreProgressBar: document.getElementById('restoreProgressBar'),
-        restoreStepsList: document.getElementById('restoreStepsList'),
         restoreErrorBox: document.getElementById('restoreErrorBox'),
         restoreSuccessBox: document.getElementById('restoreSuccessBox'),
         restoreSuccessDetails: document.getElementById('restoreSuccessDetails'),
         restoreCommitLink: document.getElementById('restoreCommitLink'),
-        restorePagesStatusBox: document.getElementById('restorePagesStatusBox'),
         backupsListContainer: document.getElementById('backupsListContainer'),
 
         modalCreateRepo: document.getElementById('modalCreateRepo'),
@@ -1045,252 +1027,7 @@
         el.headerUserAvatar.alt = state.user.login || 'Аватар';
       }
 
-      function stopPagesPolling() {
-        state.pagesPollToken++;
-        if (state.pagesPollTimer) {
-          clearTimeout(state.pagesPollTimer);
-          state.pagesPollTimer = null;
-        }
-      }
-
-      function renderStepTimeline(containerEl, steps) {
-        if (!containerEl) return;
-        containerEl.innerHTML = steps.map((step) => {
-          let icon = '';
-          let textClass = 'text-slate-500';
-          if (step.status === 'done') {
-            textClass = 'text-emerald-800 font-medium';
-            icon = '<svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>';
-          } else if (step.status === 'active') {
-            textClass = 'text-indigo-900 font-semibold';
-            icon = '<svg class="w-4 h-4 text-indigo-600 animate-spin shrink-0" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle><path class="opacity-80" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path></svg>';
-          } else if (step.status === 'error') {
-            textClass = 'text-rose-700 font-semibold';
-            icon = '<svg class="w-4 h-4 text-rose-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>';
-          } else {
-            icon = '<span class="w-4 h-4 rounded-full border-2 border-indigo-200 inline-block shrink-0"></span>';
-          }
-          const detailHtml = step.detail ? `<span class="text-slate-500 font-normal ml-1.5">${escapeHtml(step.detail)}</span>` : '';
-          return `<li class="flex items-center gap-2 ${textClass}">${icon}<span>${escapeHtml(step.label)}${detailHtml}</span></li>`;
-        }).join('');
-      }
-
-      async function fetchRepoPagesInfo(owner, repoName) {
-        try {
-          const pages = await ghRequest(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/pages`, {}, 'pages');
-          return pages;
-        } catch (_) {
-          return null;
-        }
-      }
-
-      function renderPagesStatusCard(containerEl, info) {
-        if (!containerEl) return;
-        containerEl.classList.remove('hidden');
-
-        if (info.state === 'checking' || info.state === 'building') {
-          containerEl.innerHTML = `
-            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div class="flex items-center gap-2 text-indigo-800 font-medium">
-                <svg class="w-4 h-4 text-indigo-600 animate-spin shrink-0" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle><path class="opacity-80" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path></svg>
-                <span>${escapeHtml(info.message)}</span>
-              </div>
-              <div class="flex items-center gap-2">
-                ${info.elapsedText ? `<span class="text-slate-500 font-mono">${escapeHtml(info.elapsedText)}</span>` : ''}
-                <button type="button" data-stop-pages-poll="true" class="px-2 py-0.5 rounded border border-slate-300 bg-white hover:bg-slate-50 text-slate-600 transition">Остановить</button>
-              </div>
-            </div>
-          `;
-        } else if (info.state === 'updated') {
-          containerEl.innerHTML = `
-            <div class="flex flex-wrap items-center justify-between gap-3 bg-white/90 rounded-xl p-3 border border-emerald-300">
-              <div class="space-y-0.5">
-                <div class="flex items-center gap-1.5 text-xs font-semibold text-emerald-800">
-                  <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                  <span>Сайт GitHub Pages обновился!</span>
-                </div>
-                <p class="text-xs text-slate-600">${escapeHtml(info.message)}</p>
-              </div>
-              ${info.url ? `
-                <a href="${escapeHtml(info.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium transition shrink-0">
-                  <span>Открыть сайт</span>
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-                </a>
-              ` : ''}
-            </div>
-          `;
-        } else if (info.state === 'error') {
-          containerEl.innerHTML = `
-            <div class="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg p-2.5">
-              <strong>Ошибка сборки GitHub Pages:</strong> ${escapeHtml(info.message)}
-            </div>
-          `;
-        } else {
-          containerEl.innerHTML = `
-            <div class="text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2">
-              <span>${escapeHtml(info.message)}</span>
-              ${info.url ? `<a href="${escapeHtml(info.url)}" target="_blank" rel="noopener noreferrer" class="text-indigo-600 hover:text-indigo-800 font-medium underline">Открыть сайт</a>` : ''}
-            </div>
-          `;
-        }
-      }
-
-      async function trackGitHubPagesUpdate(owner, repoName, branch, commitSha, targetBoxEl) {
-        stopPagesPolling();
-        const myToken = state.pagesPollToken;
-        const startedAt = Date.now();
-
-        renderPagesStatusCard(targetBoxEl, {
-          state: 'checking',
-          message: 'Проверяем настройки GitHub Pages...',
-        });
-
-        const pagesInfo = await fetchRepoPagesInfo(owner, repoName);
-        if (myToken !== state.pagesPollToken) return;
-
-        if (!pagesInfo) {
-          renderPagesStatusCard(targetBoxEl, {
-            state: 'info',
-            message: 'GitHub Pages не включён для этого репозитория (или недоступен по текущему токену).',
-          });
-          return;
-        }
-
-        const pagesUrl = pagesInfo.html_url || '';
-        const sourceBranch = pagesInfo.source && pagesInfo.source.branch ? pagesInfo.source.branch : null;
-        if (pagesInfo.build_type !== 'workflow' && sourceBranch && sourceBranch !== branch) {
-          renderPagesStatusCard(targetBoxEl, {
-            state: 'info',
-            message: `GitHub Pages настроен на ветку «${sourceBranch}», а коммит отправлен в «${branch}» — автосборка сайта не запускалась.`,
-            url: pagesUrl,
-          });
-          return;
-        }
-
-        const maxDurationMs = 5 * 60 * 1000;
-        const pollIntervalMs = 4000;
-
-        async function pollOnce() {
-          if (myToken !== state.pagesPollToken) return;
-          const elapsedSec = Math.max(1, Math.round((Date.now() - startedAt) / 1000));
-          const elapsedText = `${elapsedSec} сек.`;
-
-          if (Date.now() - startedAt > maxDurationMs) {
-            renderPagesStatusCard(targetBoxEl, {
-              state: 'info',
-              message: 'Ожидание обновления GitHub Pages превысило 5 минут. Проверьте статус публикации на сайте или во вкладке Actions.',
-              url: pagesUrl,
-            });
-            return;
-          }
-
-          let phaseMsg = 'Ожидаем запуск сборки GitHub Pages...';
-
-          try {
-            // 1. Check Deployments for this exact commit SHA (works for both legacy and Actions workflows)
-            const deployments = await ghRequest(
-              `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/deployments?sha=${encodeURIComponent(commitSha)}&per_page=5`,
-              {},
-              'pages'
-            );
-
-            if (myToken !== state.pagesPollToken) return;
-
-            const pagesDep = Array.isArray(deployments)
-              ? deployments.find((d) => String(d.environment || '').toLowerCase().includes('pages')) || deployments[0]
-              : null;
-
-            if (pagesDep) {
-              const statuses = await ghRequest(
-                `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/deployments/${pagesDep.id}/statuses?per_page=5`,
-                {},
-                'pages'
-              );
-              if (myToken !== state.pagesPollToken) return;
-
-              const latestStatus = Array.isArray(statuses) && statuses.length > 0 ? statuses[0] : null;
-              if (latestStatus) {
-                const st = latestStatus.state;
-                const liveUrl = latestStatus.environment_url || pagesUrl;
-                if (st === 'success') {
-                  const timeStr = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-                  renderPagesStatusCard(targetBoxEl, {
-                    state: 'updated',
-                    message: `Публикация коммита ${commitSha.slice(0, 7)} завершена в ${timeStr} (за ${elapsedSec} сек.).`,
-                    url: liveUrl,
-                  });
-                  showToast('Сайт GitHub Pages обновился!', 'success');
-                  return;
-                }
-                if (st === 'failure' || st === 'error') {
-                  renderPagesStatusCard(targetBoxEl, {
-                    state: 'error',
-                    message: latestStatus.description || 'Сборка или публикация GitHub Pages завершилась с ошибкой.',
-                  });
-                  return;
-                }
-                if (st === 'in_progress') {
-                  phaseMsg = 'Идёт сборка и публикация GitHub Pages...';
-                } else if (st === 'queued' || st === 'pending') {
-                  phaseMsg = 'GitHub Pages в очереди на сборку...';
-                }
-              }
-            }
-
-            // 2. Fallback: Check legacy Pages Builds API
-            try {
-              const latestBuild = await ghRequest(
-                `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/pages/builds/latest`,
-                {},
-                'pages'
-              );
-              if (myToken !== state.pagesPollToken) return;
-
-              if (latestBuild && latestBuild.commit === commitSha) {
-                if (latestBuild.status === 'built') {
-                  const timeStr = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-                  renderPagesStatusCard(targetBoxEl, {
-                    state: 'updated',
-                    message: `Публикация коммита ${commitSha.slice(0, 7)} завершена в ${timeStr} (за ${elapsedSec} сек.).`,
-                    url: pagesUrl,
-                  });
-                  showToast('Сайт GitHub Pages обновился!', 'success');
-                  return;
-                }
-                if (latestBuild.status === 'errored') {
-                  renderPagesStatusCard(targetBoxEl, {
-                    state: 'error',
-                    message: (latestBuild.error && latestBuild.error.message) || 'Ошибка сборки GitHub Pages.',
-                  });
-                  return;
-                }
-                if (latestBuild.status === 'building') {
-                  phaseMsg = 'Идёт сборка GitHub Pages...';
-                } else if (latestBuild.status === 'queued') {
-                  phaseMsg = 'Сборка GitHub Pages в очереди...';
-                }
-              }
-            } catch (_) {
-              // pages/builds/latest may 404 on workflow-based Pages; ignore
-            }
-          } catch (_) {
-            phaseMsg = 'Ожидаем ответ от GitHub Pages...';
-          }
-
-          renderPagesStatusCard(targetBoxEl, {
-            state: 'building',
-            message: phaseMsg,
-            elapsedText,
-          });
-
-          state.pagesPollTimer = setTimeout(pollOnce, pollIntervalMs);
-        }
-
-        pollOnce();
-      }
-
       function logout() {
-        stopPagesPolling();
         safeStorageRemove(STORAGE_KEY);
         state.token = '';
         state.user = null;
@@ -1413,23 +1150,11 @@
           el.activeRepoVisibility.className = 'text-xs font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
         }
 
-        // Reset messages & stop any previous Pages polling
-        stopPagesPolling();
+        // Reset messages
         hideUploadAlerts();
         hideRestoreAlerts();
-        state.pagesInfo = null;
-        el.repoPagesLinkBadge.classList.add('hidden');
 
-        // Load branches + tree, and check if GitHub Pages is active for badge
-        const [_, pagesInfo] = await Promise.all([
-          loadBranchesAndTree(),
-          fetchRepoPagesInfo(repo.owner.login, repo.name),
-        ]);
-        if (state.selectedRepo && state.selectedRepo.id === repo.id && pagesInfo && pagesInfo.html_url) {
-          state.pagesInfo = pagesInfo;
-          el.repoPagesLinkBadge.href = pagesInfo.html_url;
-          el.repoPagesLinkBadge.classList.remove('hidden');
-        }
+        await loadBranchesAndTree();
       }
 
       async function loadBranchesAndTree(preferredBranch = null) {
@@ -1908,8 +1633,6 @@
         el.uploadProgressBox.classList.add('hidden');
         el.uploadErrorBox.classList.add('hidden');
         el.uploadSuccessBox.classList.add('hidden');
-        el.uploadPagesStatusBox.classList.add('hidden');
-        el.uploadStepsList.innerHTML = '';
       }
 
       function setUploadProgress(percent, label) {
@@ -1923,7 +1646,6 @@
         el.modalConfirmUpload.classList.add('hidden');
         if (!state.selectedRepo || state.zipPreparedFiles.length === 0) return;
 
-        stopPagesPolling();
         state.isBusy = true;
         el.btnPrepareUpload.disabled = true;
         hideUploadAlerts();
@@ -1934,23 +1656,9 @@
         const commitMsg = el.commitMessageInput.value.trim() || 'Update from ZIP';
         const mode = getUpdateMode();
 
-        const steps = [
-          { label: 'Получение состояния ветки', status: 'pending', detail: '' },
-          { label: 'Загрузка файлов (blob) на GitHub', status: 'pending', detail: '' },
-          { label: 'Создание дерева файлов и бэкапа', status: 'pending', detail: '' },
-          { label: 'Создание коммита и обновление ветки', status: 'pending', detail: '' },
-        ];
-        const updateSteps = (idx, status, detail = '') => {
-          steps[idx].status = status;
-          if (detail !== undefined) steps[idx].detail = detail;
-          renderStepTimeline(el.uploadStepsList, steps);
-        };
-        renderStepTimeline(el.uploadStepsList, steps);
-
         try {
           // Handle completely empty repo (0 commits)
           if (state.isEmptyRepo) {
-            updateSteps(0, 'active', 'инициализация пустого репозитория');
             setUploadProgress(10, 'Инициализация пустого репозитория...');
             const firstFile = state.zipPreparedFiles[0];
             const firstBase64 = await firstFile.entry.async('base64');
@@ -1971,12 +1679,10 @@
             if (state.zipPreparedFiles.length === 1) {
               const sha = initResp.commit.sha;
               const htmlUrl = initResp.commit.html_url || `${state.selectedRepo.html_url}/commit/${sha}`;
-              steps.forEach((_, i) => updateSteps(i, 'done'));
-              setUploadProgress(100, 'Коммит успешно создан!');
+              setUploadProgress(100, 'Готово!');
               showUploadSuccess(sha, htmlUrl, 'Файл загружен в новый репозиторий.');
-              clearZipSelection();
               await loadBranchesAndTree(branch);
-              trackGitHubPagesUpdate(owner, repoName, branch, sha, el.uploadPagesStatusBox);
+              clearZipSelection();
               return;
             }
 
@@ -1987,13 +1693,11 @@
           }
 
           // 1. Refresh latest ref & tree to avoid stale commits
-          updateSteps(0, 'active', branch);
           setUploadProgress(5, 'Получение актуального состояния ветки...');
           const refData = await ghRequest(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/git/ref/heads/${encodeGitHubPath(branch)}`, {}, 'branch');
           const parentCommitSha = refData.object.sha;
           const commitData = await ghRequest(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/git/commits/${parentCommitSha}`, {}, 'branch');
           const treeData = await ghRequest(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/git/trees/${commitData.tree.sha}?recursive=1`, {}, 'branch');
-          updateSteps(0, 'done', `${branch} (${parentCommitSha.slice(0, 7)})`);
 
           const liveBlobs = (treeData.tree || [])
             .filter((item) => item.type === 'blob')
@@ -2010,7 +1714,6 @@
           // 2. Upload new/updated ZIP files as blobs (base64 supports both text & binary)
           const totalFiles = state.zipPreparedFiles.length;
           let uploadedCount = 0;
-          updateSteps(1, 'active', `0 / ${totalFiles}`);
           setUploadProgress(10, `Загрузка файлов: 0 / ${totalFiles}...`);
 
           const uploadedBlobs = await runWithConcurrency(state.zipPreparedFiles, 5, async (fileObj) => {
@@ -2027,8 +1730,7 @@
               'upload'
             );
             uploadedCount++;
-            const pct = 10 + (uploadedCount / totalFiles) * 68;
-            updateSteps(1, 'active', `${uploadedCount} / ${totalFiles}`);
+            const pct = 10 + (uploadedCount / totalFiles) * 70;
             setUploadProgress(pct, `Загрузка файлов: ${uploadedCount} / ${totalFiles}...`);
             return {
               path: fileObj.path,
@@ -2037,11 +1739,9 @@
               sha: blobResp.sha,
             };
           });
-          updateSteps(1, 'done', `${totalFiles} файл.`);
 
           // 3. Assemble full tree in a single commit
-          updateSteps(2, 'active', 'сборка дерева');
-          setUploadProgress(82, 'Формирование дерева файлов и резервной копии...');
+          setUploadProgress(84, 'Формирование дерева файлов и резервной копии...');
           const treeMap = new Map();
 
           // Always preserve existing _backups/
@@ -2089,7 +1789,7 @@
           const newTreeEntries = Array.from(treeMap.values());
 
           // 4. Create tree
-          setUploadProgress(88, 'Отправка дерева на GitHub...');
+          setUploadProgress(89, 'Создание дерева на GitHub...');
           const newTree = await ghRequest(
             `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/git/trees`,
             {
@@ -2098,10 +1798,8 @@
             },
             'upload'
           );
-          updateSteps(2, 'done', createdBackupFolder ? `бэкап: ${createdBackupFolder}` : 'готово');
 
-          // 5. Create commit & update ref
-          updateSteps(3, 'active', 'создание коммита');
+          // 5. Create commit
           setUploadProgress(94, 'Создание коммита...');
           const newCommit = await ghRequest(
             `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/git/commits`,
@@ -2116,8 +1814,8 @@
             'upload'
           );
 
-          updateSteps(3, 'active', `обновление ветки ${branch}`);
-          setUploadProgress(98, 'Обновление ссылки ветки...');
+          // 6. Update branch ref
+          setUploadProgress(98, 'Обновление ветки...');
           await ghRequest(
             `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/git/refs/heads/${encodeGitHubPath(branch)}`,
             {
@@ -2126,9 +1824,8 @@
             },
             'upload'
           );
-          updateSteps(3, 'done', `коммит ${newCommit.sha.slice(0, 7)}`);
 
-          setUploadProgress(100, 'Коммит успешно загружен на GitHub!');
+          setUploadProgress(100, 'Готово!');
           const commitUrl = `${state.selectedRepo.html_url}/commit/${newCommit.sha}`;
           const details = createdBackupFolder
             ? `Загружено файлов: ${totalFiles}. Резервная копия сохранена в ${BACKUPS_DIR}/${createdBackupFolder}/ (SHA коммита: ${newCommit.sha.slice(0, 7)}).`
@@ -2137,10 +1834,8 @@
           showUploadSuccess(newCommit.sha, commitUrl, details);
           clearZipSelection();
           await loadBranchesAndTree(branch);
-          trackGitHubPagesUpdate(owner, repoName, branch, newCommit.sha, el.uploadPagesStatusBox);
         } catch (err) {
-          const activeIdx = steps.findIndex((st) => st.status === 'active');
-          if (activeIdx >= 0) updateSteps(activeIdx, 'error', 'ошибка');
+          el.uploadProgressBox.classList.add('hidden');
           el.uploadErrorBox.textContent = err.message || 'Произошла ошибка при отправке файлов на GitHub.';
           el.uploadErrorBox.classList.remove('hidden');
         } finally {
@@ -2150,6 +1845,7 @@
       }
 
       function showUploadSuccess(sha, url, detailsText) {
+        el.uploadProgressBox.classList.add('hidden');
         el.uploadSuccessDetails.textContent = detailsText;
         el.uploadCommitLink.href = url;
         el.uploadSuccessBox.classList.remove('hidden');
@@ -2217,8 +1913,6 @@
         el.restoreProgressBox.classList.add('hidden');
         el.restoreErrorBox.classList.add('hidden');
         el.restoreSuccessBox.classList.add('hidden');
-        el.restorePagesStatusBox.classList.add('hidden');
-        el.restoreStepsList.innerHTML = '';
       }
 
       function setRestoreProgress(percent, label) {
@@ -2248,7 +1942,6 @@
         el.modalConfirmRestore.classList.add('hidden');
         if (!backupObj || !state.selectedRepo) return;
 
-        stopPagesPolling();
         state.isBusy = true;
         hideRestoreAlerts();
 
@@ -2259,26 +1952,12 @@
         const saveCurrentFirst = el.chkBackupBeforeRestore.checked;
         const preBackupVersion = el.restoreBackupVersionInput.value;
 
-        const steps = [
-          { label: 'Получение дерева ветки', status: 'pending', detail: '' },
-          { label: 'Сборка дерева отката (переиспользование SHA)', status: 'pending', detail: '' },
-          { label: 'Создание коммита и обновление ветки', status: 'pending', detail: '' },
-        ];
-        const updateSteps = (idx, status, detail = '') => {
-          steps[idx].status = status;
-          if (detail !== undefined) steps[idx].detail = detail;
-          renderStepTimeline(el.restoreStepsList, steps);
-        };
-        renderStepTimeline(el.restoreStepsList, steps);
-
         try {
-          updateSteps(0, 'active', branch);
           setRestoreProgress(15, 'Получение актуального дерева ветки...');
           const refData = await ghRequest(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/git/ref/heads/${encodeGitHubPath(branch)}`, {}, 'branch');
           const parentCommitSha = refData.object.sha;
           const commitData = await ghRequest(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/git/commits/${parentCommitSha}`, {}, 'branch');
           const treeData = await ghRequest(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/git/trees/${commitData.tree.sha}?recursive=1`, {}, 'branch');
-          updateSteps(0, 'done', `${branch} (${parentCommitSha.slice(0, 7)})`);
 
           const liveBlobs = (treeData.tree || [])
             .filter((item) => item.type === 'blob')
@@ -2299,7 +1978,6 @@
             throw new Error('Выбранная резервная копия больше не найдена в ветке.');
           }
 
-          updateSteps(1, 'active', `${targetBackupFiles.length} файл.`);
           setRestoreProgress(45, 'Сборка дерева с переиспользованием SHA-хешей...');
           const treeMap = new Map();
 
@@ -2340,7 +2018,7 @@
             });
           }
 
-          setRestoreProgress(70, 'Отправка дерева на GitHub...');
+          setRestoreProgress(70, 'Создание дерева на GitHub...');
           const newTree = await ghRequest(
             `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/git/trees`,
             {
@@ -2349,9 +2027,7 @@
             },
             'restore'
           );
-          updateSteps(1, 'done', preBackupFolder ? `бэкап: ${preBackupFolder}` : `${targetBackupFiles.length} файл.`);
 
-          updateSteps(2, 'active', 'создание коммита');
           setRestoreProgress(85, 'Создание коммита отката...');
           const newCommit = await ghRequest(
             `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/git/commits`,
@@ -2366,7 +2042,6 @@
             'restore'
           );
 
-          updateSteps(2, 'active', `обновление ветки ${branch}`);
           setRestoreProgress(95, 'Обновление ветки...');
           await ghRequest(
             `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/git/refs/heads/${encodeGitHubPath(branch)}`,
@@ -2376,9 +2051,9 @@
             },
             'restore'
           );
-          updateSteps(2, 'done', `коммит ${newCommit.sha.slice(0, 7)}`);
 
-          setRestoreProgress(100, 'Откат выполнен!');
+          setRestoreProgress(100, 'Готово!');
+          el.restoreProgressBox.classList.add('hidden');
           const commitUrl = `${state.selectedRepo.html_url}/commit/${newCommit.sha}`;
           el.restoreCommitLink.href = commitUrl;
           el.restoreSuccessDetails.textContent = preBackupFolder
@@ -2388,10 +2063,8 @@
 
           showToast('Резервная копия успешно восстановлена!', 'success');
           await loadBranchesAndTree(branch);
-          trackGitHubPagesUpdate(owner, repoName, branch, newCommit.sha, el.restorePagesStatusBox);
         } catch (err) {
-          const activeIdx = steps.findIndex((st) => st.status === 'active');
-          if (activeIdx >= 0) updateSteps(activeIdx, 'error', 'ошибка');
+          el.restoreProgressBox.classList.add('hidden');
           el.restoreErrorBox.textContent = err.message || 'Не удалось выполнить восстановление из резервной копии.';
           el.restoreErrorBox.classList.remove('hidden');
         } finally {
@@ -2510,23 +2183,9 @@
         if (repo) selectRepository(repo);
       });
 
-      [el.uploadPagesStatusBox, el.restorePagesStatusBox].forEach((box) => {
-        box.addEventListener('click', (e) => {
-          if (e.target.closest('[data-stop-pages-poll="true"]')) {
-            stopPagesPolling();
-            renderPagesStatusCard(box, {
-              state: 'info',
-              message: 'Отслеживание обновления GitHub Pages остановлено.',
-              url: state.pagesInfo && state.pagesInfo.html_url ? state.pagesInfo.html_url : '',
-            });
-          }
-        });
-      });
-
       el.branchSelect.addEventListener('change', () => {
         const branch = el.branchSelect.value;
         state.selectedBranch = branch;
-        stopPagesPolling();
         hideUploadAlerts();
         hideRestoreAlerts();
         if (!state.isEmptyRepo) {
