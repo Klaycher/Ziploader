@@ -216,10 +216,18 @@
                   <p id="activeRepoDesc" class="text-sm text-slate-500 mt-1"></p>
                 </div>
 
-                <div class="flex items-center gap-2 shrink-0">
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
                   <label for="branchSelect" class="text-xs font-medium text-slate-500">Ветка:</label>
                   <select id="branchSelect" class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
                   </select>
+                  <button id="btnOpenCreateBranch" type="button" title="Создать новую ветку" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-xs font-medium text-slate-700 transition">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                    <span>Ветка</span>
+                  </button>
+                  <button id="btnDownloadBranchZip" type="button" title="Скачать текущую ветку в ZIP" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-xs font-medium text-indigo-700 transition">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                    <span>ZIP</span>
+                  </button>
                   <button id="btnRefreshBranch" type="button" title="Обновить состояние ветки" class="p-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 transition">
                     <svg id="iconRefreshBranch" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                   </button>
@@ -238,17 +246,30 @@
                 <span id="branchTruncatedBadge" class="hidden text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full font-medium">Дерево репозитория частично усечено GitHub API</span>
               </div>
               <div id="branchErrorBox" class="hidden mt-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700"></div>
+              <div id="branchDownloadProgress" class="hidden mt-3 p-3 rounded-xl bg-indigo-50 border border-indigo-200 space-y-1.5">
+                <div class="flex items-center justify-between text-xs font-medium text-indigo-900">
+                  <span id="branchDownloadLabel">Сборка ZIP...</span>
+                  <span id="branchDownloadPercent">0%</span>
+                </div>
+                <div class="w-full h-1.5 bg-indigo-100 rounded-full overflow-hidden">
+                  <div id="branchDownloadBar" class="h-full bg-indigo-600 transition-all duration-200" style="width: 0%"></div>
+                </div>
+              </div>
             </div>
 
             <!-- Tabs Navigation -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-              <div class="border-b border-slate-200 px-4 sm:px-6 flex items-center gap-6" role="tablist">
-                <button id="tabBtnUpload" type="button" role="tab" aria-selected="true" class="py-3.5 text-sm font-medium border-b-2 border-indigo-600 text-indigo-600 transition">
+              <div class="border-b border-slate-200 px-4 sm:px-6 flex items-center gap-5 overflow-x-auto" role="tablist">
+                <button id="tabBtnUpload" type="button" role="tab" aria-selected="true" class="py-3.5 text-sm font-medium border-b-2 border-indigo-600 text-indigo-600 transition whitespace-nowrap">
                   Обновление через ZIP
                 </button>
-                <button id="tabBtnBackups" type="button" role="tab" aria-selected="false" class="py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex items-center gap-2">
+                <button id="tabBtnBackups" type="button" role="tab" aria-selected="false" class="py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex items-center gap-2 whitespace-nowrap">
                   <span>Резервные копии</span>
                   <span id="tabBackupsBadge" class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">0</span>
+                </button>
+                <button id="tabBtnPages" type="button" role="tab" aria-selected="false" class="py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex items-center gap-2 whitespace-nowrap">
+                  <span>GitHub Pages</span>
+                  <span id="tabPagesStatusDot" class="w-2 h-2 rounded-full bg-slate-300"></span>
                 </button>
               </div>
 
@@ -535,6 +556,60 @@
                   <!-- Populated dynamically -->
                 </div>
               </div>
+
+              <!-- TAB 3: GitHub Pages Settings -->
+              <div id="tabPanelPages" class="hidden p-5 sm:p-6 space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h3 class="text-sm font-semibold text-slate-900">Настройки GitHub Pages</h3>
+                    <p class="text-xs text-slate-500">Публикация сайта из ветки репозитория и привязка своего домена (CNAME)</p>
+                  </div>
+                  <button id="btnRefreshPagesSettings" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700 transition">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    <span>Обновить статус</span>
+                  </button>
+                </div>
+
+                <!-- Current Pages Status Banner -->
+                <div id="pagesSettingsStatusCard" class="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
+                  Загрузка статуса GitHub Pages...
+                </div>
+
+                <div id="pagesSettingsError" class="hidden rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-700"></div>
+                <div id="pagesSettingsSuccess" class="hidden rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs text-emerald-800"></div>
+
+                <!-- Pages Configuration Form -->
+                <form id="pagesSettingsForm" class="space-y-4">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label for="pagesBranchSelect" class="block text-xs font-medium text-slate-700 mb-1.5">Ветка публикации</label>
+                      <select id="pagesBranchSelect" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+                    </div>
+                    <div>
+                      <label for="pagesPathSelect" class="block text-xs font-medium text-slate-700 mb-1.5">Папка сайта</label>
+                      <select id="pagesPathSelect" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="/">/ (корень репозитория)</option>
+                        <option value="/docs">/docs</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label for="pagesCnameInput" class="block text-xs font-medium text-slate-700 mb-1.5">Свой домен (CNAME, необязательно)</label>
+                    <input id="pagesCnameInput" type="text" placeholder="например: site.example.com" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                    <p class="text-[11px] text-slate-400 mt-1">Оставьте пустым, чтобы использовать стандартный адрес <code class="font-mono">*.github.io</code>.</p>
+                  </div>
+
+                  <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+                    <button id="btnDisablePages" type="button" class="hidden px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-medium transition">
+                      Отключить GitHub Pages
+                    </button>
+                    <button id="btnSavePages" type="submit" class="ml-auto px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white text-xs sm:text-sm font-medium transition shadow-sm">
+                      Включить GitHub Pages
+                    </button>
+                  </div>
+                </form>
+              </div>
             </div>
 
           </div>
@@ -695,6 +770,90 @@
     </div>
   </div>
 
+  <!-- Modal: Create New Branch -->
+  <div id="modalCreateBranch" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-base font-semibold text-slate-900">Создать новую ветку</h3>
+        <button id="btnCloseCreateBranch" type="button" class="p-1 text-slate-400 hover:text-slate-600 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="createBranchForm" class="p-6 space-y-4">
+        <div>
+          <label for="newBranchNameInput" class="block text-sm font-medium text-slate-700 mb-1">Название ветки <span class="text-rose-500">*</span></label>
+          <input id="newBranchNameInput" type="text" required placeholder="например: dev или test-design" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label for="newBranchSourceSelect" class="block text-sm font-medium text-slate-700 mb-1">Создать от ветки</label>
+          <select id="newBranchSourceSelect" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+        </div>
+        <div id="createBranchError" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700"></div>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button id="btnCancelCreateBranch" type="button" class="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-sm font-medium text-slate-700 transition">Отмена</button>
+          <button id="btnSubmitCreateBranch" type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white text-sm font-medium transition shadow-sm">Создать и переключиться</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Edit Backup (Rename & Note) -->
+  <div id="modalEditBackup" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-base font-semibold text-slate-900">Редактировать бэкап и заметку</h3>
+        <button id="btnCloseEditBackup" type="button" class="p-1 text-slate-400 hover:text-slate-600 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="editBackupForm" class="p-6 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+          <div class="sm:col-span-4">
+            <label for="editBackupVersionInput" class="block text-xs font-medium text-slate-700 mb-1">Версия</label>
+            <input id="editBackupVersionInput" type="text" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div class="sm:col-span-8">
+            <label for="editBackupNameInput" class="block text-xs font-medium text-slate-700 mb-1">Название (метка)</label>
+            <input id="editBackupNameInput" type="text" placeholder="например: стабильный-релиз" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+        <p id="editBackupPathPreview" class="text-[11px] font-mono text-slate-500 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 break-all"></p>
+        <div>
+          <label for="editBackupNoteInput" class="block text-xs font-medium text-slate-700 mb-1">Заметка к версии</label>
+          <textarea id="editBackupNoteInput" rows="3" placeholder="Что изменилось в этой версии, на что обратить внимание..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"></textarea>
+        </div>
+        <div>
+          <label for="editBackupCommitMsgInput" class="block text-xs font-medium text-slate-700 mb-1">Текст коммита</label>
+          <input id="editBackupCommitMsgInput" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div id="editBackupError" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700"></div>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button id="btnCancelEditBackup" type="button" class="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-sm font-medium text-slate-700 transition">Отмена</button>
+          <button id="btnSubmitEditBackup" type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white text-sm font-medium transition shadow-sm">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Confirm Disable GitHub Pages -->
+  <div id="modalConfirmDisablePages" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-base font-semibold text-slate-900">Отключить GitHub Pages?</h3>
+        <button id="btnCloseDisablePages" type="button" class="p-1 text-slate-400 hover:text-slate-600 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+        <p class="text-sm text-slate-700">Сайт GitHub Pages для этого репозитория перестанет быть доступен. Файлы в репозитории останутся нетронутыми.</p>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button id="btnCancelDisablePages" type="button" class="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-sm font-medium text-slate-700 transition">Отмена</button>
+          <button id="btnExecuteDisablePages" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium transition shadow-sm">Отключить</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal: Install on Android / PWA -->
   <div id="modalInstallPwa" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full overflow-hidden">
@@ -747,6 +906,7 @@
       const STEP_STORAGE_KEY = 'gh_zip_manager_version_step_v1';
       const API_BASE = 'https://api.github.com';
       const BACKUPS_DIR = '_backups';
+      const BACKUP_NOTES_PATH = '_backups/_notes.json';
 
       // Application State
       const state = {
@@ -762,7 +922,9 @@
         currentTreeSha: null,
         currentTreeBlobs: [], // { path, mode, sha, size }
         treeTruncated: false,
-        backups: [], // { folderName, dateStr, timeStr, version, files: [...] }
+        backups: [], // { folderName, dateStr, timeStr, version, label, files: [...] }
+        backupNotes: {}, // { [folderName]: string }
+        pendingEditBackup: null,
         versionStep: '1',
         latestBackupVersionNum: null,
         latestBackupDecimals: 0,
@@ -820,6 +982,8 @@
         activeRepoLink: document.getElementById('activeRepoLink'),
         activeRepoDesc: document.getElementById('activeRepoDesc'),
         branchSelect: document.getElementById('branchSelect'),
+        btnOpenCreateBranch: document.getElementById('btnOpenCreateBranch'),
+        btnDownloadBranchZip: document.getElementById('btnDownloadBranchZip'),
         btnRefreshBranch: document.getElementById('btnRefreshBranch'),
         iconRefreshBranch: document.getElementById('iconRefreshBranch'),
         branchFilesCount: document.getElementById('branchFilesCount'),
@@ -828,12 +992,56 @@
         branchEmptyBadge: document.getElementById('branchEmptyBadge'),
         branchTruncatedBadge: document.getElementById('branchTruncatedBadge'),
         branchErrorBox: document.getElementById('branchErrorBox'),
+        branchDownloadProgress: document.getElementById('branchDownloadProgress'),
+        branchDownloadLabel: document.getElementById('branchDownloadLabel'),
+        branchDownloadPercent: document.getElementById('branchDownloadPercent'),
+        branchDownloadBar: document.getElementById('branchDownloadBar'),
 
         tabBtnUpload: document.getElementById('tabBtnUpload'),
         tabBtnBackups: document.getElementById('tabBtnBackups'),
+        tabBtnPages: document.getElementById('tabBtnPages'),
         tabBackupsBadge: document.getElementById('tabBackupsBadge'),
+        tabPagesStatusDot: document.getElementById('tabPagesStatusDot'),
         tabPanelUpload: document.getElementById('tabPanelUpload'),
         tabPanelBackups: document.getElementById('tabPanelBackups'),
+        tabPanelPages: document.getElementById('tabPanelPages'),
+
+        btnRefreshPagesSettings: document.getElementById('btnRefreshPagesSettings'),
+        pagesSettingsStatusCard: document.getElementById('pagesSettingsStatusCard'),
+        pagesSettingsError: document.getElementById('pagesSettingsError'),
+        pagesSettingsSuccess: document.getElementById('pagesSettingsSuccess'),
+        pagesSettingsForm: document.getElementById('pagesSettingsForm'),
+        pagesBranchSelect: document.getElementById('pagesBranchSelect'),
+        pagesPathSelect: document.getElementById('pagesPathSelect'),
+        pagesCnameInput: document.getElementById('pagesCnameInput'),
+        btnDisablePages: document.getElementById('btnDisablePages'),
+        btnSavePages: document.getElementById('btnSavePages'),
+
+        modalCreateBranch: document.getElementById('modalCreateBranch'),
+        btnCloseCreateBranch: document.getElementById('btnCloseCreateBranch'),
+        createBranchForm: document.getElementById('createBranchForm'),
+        newBranchNameInput: document.getElementById('newBranchNameInput'),
+        newBranchSourceSelect: document.getElementById('newBranchSourceSelect'),
+        createBranchError: document.getElementById('createBranchError'),
+        btnCancelCreateBranch: document.getElementById('btnCancelCreateBranch'),
+        btnSubmitCreateBranch: document.getElementById('btnSubmitCreateBranch'),
+
+        modalEditBackup: document.getElementById('modalEditBackup'),
+        btnCloseEditBackup: document.getElementById('btnCloseEditBackup'),
+        editBackupForm: document.getElementById('editBackupForm'),
+        editBackupVersionInput: document.getElementById('editBackupVersionInput'),
+        editBackupNameInput: document.getElementById('editBackupNameInput'),
+        editBackupPathPreview: document.getElementById('editBackupPathPreview'),
+        editBackupNoteInput: document.getElementById('editBackupNoteInput'),
+        editBackupCommitMsgInput: document.getElementById('editBackupCommitMsgInput'),
+        editBackupError: document.getElementById('editBackupError'),
+        btnCancelEditBackup: document.getElementById('btnCancelEditBackup'),
+        btnSubmitEditBackup: document.getElementById('btnSubmitEditBackup'),
+
+        modalConfirmDisablePages: document.getElementById('modalConfirmDisablePages'),
+        btnCloseDisablePages: document.getElementById('btnCloseDisablePages'),
+        btnCancelDisablePages: document.getElementById('btnCancelDisablePages'),
+        btnExecuteDisablePages: document.getElementById('btnExecuteDisablePages'),
 
         zipFileInput: document.getElementById('zipFileInput'),
         zipDropZone: document.getElementById('zipDropZone'),
@@ -1154,6 +1362,32 @@
 
       function encodeGitHubPath(path) {
         return path.split('/').map(encodeURIComponent).join('/');
+      }
+
+      function utf8ToBase64(str) {
+        const bytes = new TextEncoder().encode(String(str || ''));
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      }
+
+      function base64ToUtf8(b64) {
+        const clean = String(b64 || '').replace(/\s+/g, '');
+        const bin = atob(clean);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new TextDecoder('utf-8').decode(bytes);
+      }
+
+      function triggerBlobDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
       }
 
       // --- GitHub API Client ---
@@ -1798,10 +2032,9 @@
           loadBranchesAndTree(),
           fetchRepoPagesInfo(repo.owner.login, repo.name),
         ]);
-        if (state.selectedRepo && state.selectedRepo.id === repo.id && pagesInfo && pagesInfo.html_url) {
-          state.pagesInfo = pagesInfo;
-          el.repoPagesLinkBadge.href = pagesInfo.html_url;
-          el.repoPagesLinkBadge.classList.remove('hidden');
+        if (state.selectedRepo && state.selectedRepo.id === repo.id) {
+          state.pagesInfo = pagesInfo || null;
+          renderPagesSettingsPanel();
         }
       }
 
@@ -1828,6 +2061,7 @@
             state.currentTreeBlobs = [];
             state.treeTruncated = false;
             state.backups = [];
+            state.backupNotes = {};
             state.latestBackupVersionNum = null;
             state.latestBackupDecimals = 0;
 
@@ -1856,6 +2090,7 @@
             const label = b.name === defaultBranch ? `${b.name} (основная)` : b.name;
             return `<option value="${escapeHtml(b.name)}" ${b.name === targetBranch ? 'selected' : ''}>${escapeHtml(label)}</option>`;
           }).join('');
+          renderPagesBranchOptions();
 
           await loadBranchTree(targetBranch);
         } catch (err) {
@@ -1895,6 +2130,7 @@
             }));
 
           parseBackupsFromTree();
+          await loadBackupNotesFromTree(owner, repoName);
 
           const rootFilesCount = getCurrentNonBackupBlobs().length;
           el.branchFilesCount.textContent = `Файлов в корне: ${rootFilesCount}`;
@@ -2634,13 +2870,20 @@
                     <span>•</span>
                     <span>Файлов: ${b.files.length}</span>
                   </div>
+                  ${state.backupNotes[b.folderName] ? `<p class="mt-2 text-xs text-slate-700 bg-slate-50 border border-slate-200/80 rounded-lg px-2.5 py-1.5 whitespace-pre-wrap">${escapeHtml(state.backupNotes[b.folderName])}</p>` : ''}
                 </div>
-                <div class="flex flex-wrap items-center gap-2 shrink-0">
-                  <button type="button" data-toggle-backup="${idx}" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700 transition">
+                <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                  <button type="button" data-toggle-backup="${idx}" class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700 transition">
                     Файлы
                   </button>
-                  <button type="button" data-restore-backup="${idx}" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-medium transition shadow-sm">
-                    Восстановить эту версию
+                  <button type="button" data-download-backup="${idx}" title="Скачать эту версию в ZIP" class="px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-medium transition">
+                    ZIP
+                  </button>
+                  <button type="button" data-edit-backup="${idx}" title="Переименовать или добавить заметку" class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700 transition">
+                    Изменить
+                  </button>
+                  <button type="button" data-restore-backup="${idx}" class="px-2.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-medium transition shadow-sm">
+                    Восстановить
                   </button>
                   <button type="button" data-delete-backup="${idx}" title="Удалить эту резервную копию" class="px-2.5 py-1.5 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-medium transition">
                     Удалить
@@ -2996,6 +3239,537 @@
         }
       }
 
+      // --- Backup Notes Loader ---
+      async function loadBackupNotesFromTree(owner, repoName) {
+        state.backupNotes = {};
+        const notesBlob = state.currentTreeBlobs.find((b) => b.path === BACKUP_NOTES_PATH);
+        if (!notesBlob) return;
+        try {
+          const blobData = await ghRequest(
+            `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/git/blobs/${notesBlob.sha}`,
+            {},
+            'notes'
+          );
+          if (blobData && blobData.content) {
+            const parsed = JSON.parse(base64ToUtf8(blobData.content));
+            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+              state.backupNotes = parsed;
+            }
+          }
+        } catch (_) {
+          state.backupNotes = {};
+        }
+      }
+
+      // --- Download Current Branch or Backup as ZIP ---
+      async function downloadBlobsAsZip(filesList, zipFilename, onProgress) {
+        const owner = state.selectedRepo.owner.login;
+        const repoName = state.selectedRepo.name;
+        const zip = new JSZip();
+        const total = filesList.length;
+        let done = 0;
+
+        onProgress(5, `Скачивание файлов: 0 / ${total}...`);
+        await runWithConcurrency(filesList, 5, async (item) => {
+          const blobData = await ghRequest(
+            `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/git/blobs/${item.sha}`,
+            {},
+            'download'
+          );
+          const cleanB64 = String(blobData.content || '').replace(/\s+/g, '');
+          zip.file(item.relPath, cleanB64, { base64: true });
+          done++;
+          onProgress(5 + (done / total) * 80, `Скачивание файлов: ${done} / ${total}...`);
+        });
+
+        onProgress(90, 'Упаковка ZIP-архива...');
+        const zipBlob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
+        onProgress(100, 'Архив готов!');
+        triggerBlobDownload(zipBlob, zipFilename);
+      }
+
+      async function handleDownloadBranchZip() {
+        if (!state.selectedRepo || state.isBusy) return;
+        const rootBlobs = getCurrentNonBackupBlobs();
+        if (rootBlobs.length === 0) {
+          showToast('В текущей ветке нет файлов для скачивания.', 'error');
+          return;
+        }
+        state.isBusy = true;
+        el.btnDownloadBranchZip.disabled = true;
+        el.branchDownloadProgress.classList.remove('hidden');
+
+        try {
+          const files = rootBlobs.map((b) => ({ relPath: b.path, sha: b.sha }));
+          const safeBranch = state.selectedBranch.replace(/[^a-zA-Z0-9._-]/g, '_');
+          const filename = `${state.selectedRepo.name}-${safeBranch}.zip`;
+          await downloadBlobsAsZip(files, filename, (pct, label) => {
+            el.branchDownloadLabel.textContent = label;
+            el.branchDownloadPercent.textContent = `${Math.round(pct)}%`;
+            el.branchDownloadBar.style.width = `${Math.round(pct)}%`;
+          });
+          showToast(`Архив ${filename} скачан!`, 'success');
+        } catch (err) {
+          el.branchErrorBox.textContent = err.message || 'Не удалось скачать ветку в ZIP.';
+          el.branchErrorBox.classList.remove('hidden');
+        } finally {
+          state.isBusy = false;
+          el.btnDownloadBranchZip.disabled = false;
+          setTimeout(() => el.branchDownloadProgress.classList.add('hidden'), 1200);
+        }
+      }
+
+      async function handleDownloadBackupZip(backupObj) {
+        if (!state.selectedRepo || !backupObj || state.isBusy) return;
+        state.isBusy = true;
+        hideRestoreAlerts();
+        try {
+          const filename = `${state.selectedRepo.name}_${backupObj.folderName}.zip`;
+          await downloadBlobsAsZip(backupObj.files, filename, (pct, label) => {
+            setRestoreProgress(pct, label);
+          });
+          showToast(`Бэкап ${backupObj.version} скачан в ZIP!`, 'success');
+          setTimeout(() => el.restoreProgressBox.classList.add('hidden'), 1200);
+        } catch (err) {
+          el.restoreProgressBox.classList.add('hidden');
+          el.restoreErrorBox.textContent = err.message || 'Не удалось скачать бэкап в ZIP.';
+          el.restoreErrorBox.classList.remove('hidden');
+        } finally {
+          state.isBusy = false;
+        }
+      }
+
+      // --- Edit Backup (Rename Folder + Save Note in _backups/_notes.json) ---
+      function buildEditedBackupFolderName(backupObj, newVerRaw, newNameRaw) {
+        const ver = sanitizeVersion(newVerRaw, backupObj.version || 'v1');
+        const label = sanitizeBackupName(newNameRaw);
+        const suffix = label ? `${ver}_${label}` : ver;
+        if (backupObj.dateStr && backupObj.timeStr) {
+          return `${backupObj.dateStr}_${backupObj.timeStr.replace(/:/g, '-')}_${suffix}`;
+        }
+        return suffix;
+      }
+
+      function updateEditBackupPreview() {
+        const b = state.pendingEditBackup;
+        if (!b) return;
+        const newFolder = buildEditedBackupFolderName(b, el.editBackupVersionInput.value, el.editBackupNameInput.value);
+        el.editBackupPathPreview.textContent = `${BACKUPS_DIR}/${newFolder}/`;
+      }
+
+      function openEditBackupModal(backupObj) {
+        state.pendingEditBackup = backupObj;
+        el.editBackupError.classList.add('hidden');
+        el.editBackupVersionInput.value = backupObj.version || 'v1';
+        el.editBackupNameInput.value = backupObj.label || '';
+        el.editBackupNoteInput.value = state.backupNotes[backupObj.folderName] || '';
+        el.editBackupCommitMsgInput.value = `Update backup ${backupObj.folderName}`;
+        updateEditBackupPreview();
+        el.modalEditBackup.classList.remove('hidden');
+      }
+
+      async function handleEditBackupSubmit(e) {
+        e.preventDefault();
+        const backupObj = state.pendingEditBackup;
+        if (!backupObj || !state.selectedRepo) return;
+
+        const newFolder = buildEditedBackupFolderName(backupObj, el.editBackupVersionInput.value, el.editBackupNameInput.value);
+        const oldFolder = backupObj.folderName;
+        const newNote = el.editBackupNoteInput.value.trim();
+        const oldNote = (state.backupNotes[oldFolder] || '').trim();
+
+        if (newFolder === oldFolder && newNote === oldNote) {
+          el.modalEditBackup.classList.add('hidden');
+          return;
+        }
+
+        if (newFolder !== oldFolder && state.backups.some((b) => b.folderName === newFolder)) {
+          el.editBackupError.textContent = `Бэкап с папкой «${newFolder}» уже существует.`;
+          el.editBackupError.classList.remove('hidden');
+          return;
+        }
+
+        el.modalEditBackup.classList.add('hidden');
+        stopPagesPolling();
+        state.isBusy = true;
+        hideRestoreAlerts();
+
+        const owner = state.selectedRepo.owner.login;
+        const repoName = state.selectedRepo.name;
+        const branch = state.selectedBranch;
+        const commitMsg = el.editBackupCommitMsgInput.value.trim() || `Update backup ${newFolder}`;
+
+        const steps = [
+          { label: 'Получение дерева ветки', status: 'pending', detail: '' },
+          { label: 'Обновление папки бэкапа и заметки', status: 'pending', detail: '' },
+          { label: 'Создание коммита и обновление ветки', status: 'pending', detail: '' },
+        ];
+        const updateSteps = (idx, status, detail = '') => {
+          steps[idx].status = status;
+          if (detail !== undefined) steps[idx].detail = detail;
+          renderStepTimeline(el.restoreStepsList, steps);
+        };
+        renderStepTimeline(el.restoreStepsList, steps);
+
+        try {
+          updateSteps(0, 'active', branch);
+          setRestoreProgress(20, 'Получение актуального дерева ветки...');
+          const refData = await ghRequest(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/git/ref/heads/${encodeGitHubPath(branch)}`, {}, 'branch');
+          const parentCommitSha = refData.object.sha;
+          const commitData = await ghRequest(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/git/commits/${parentCommitSha}`, {}, 'branch');
+          const treeData = await ghRequest(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/git/trees/${commitData.tree.sha}?recursive=1`, {}, 'branch');
+          updateSteps(0, 'done', `${branch} (${parentCommitSha.slice(0, 7)})`);
+
+          const liveBlobs = (treeData.tree || [])
+            .filter((item) => item.type === 'blob')
+            .map((item) => ({
+              path: item.path,
+              mode: item.mode || '100644',
+              type: 'blob',
+              sha: item.sha,
+            }));
+
+          updateSteps(1, 'active', newFolder !== oldFolder ? 'переименование + заметка' : 'сохранение заметки');
+          setRestoreProgress(50, 'Обновление дерева бэкапов...');
+
+          const oldPrefix = `${BACKUPS_DIR}/${oldFolder}/`;
+          const newPrefix = `${BACKUPS_DIR}/${newFolder}/`;
+          const treeMap = new Map();
+
+          for (const b of liveBlobs) {
+            if (b.path === BACKUP_NOTES_PATH) continue;
+            if (newFolder !== oldFolder && b.path.startsWith(oldPrefix)) {
+              const movedPath = newPrefix + b.path.slice(oldPrefix.length);
+              treeMap.set(movedPath, { path: movedPath, mode: b.mode, type: 'blob', sha: b.sha });
+            } else {
+              treeMap.set(b.path, b);
+            }
+          }
+
+          // Update _backups/_notes.json
+          const updatedNotes = { ...state.backupNotes };
+          if (newFolder !== oldFolder) delete updatedNotes[oldFolder];
+          if (newNote) {
+            updatedNotes[newFolder] = newNote;
+          } else {
+            delete updatedNotes[newFolder];
+          }
+
+          if (Object.keys(updatedNotes).length > 0) {
+            const notesBlobResp = await ghRequest(
+              `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/git/blobs`,
+              {
+                method: 'POST',
+                body: {
+                  content: utf8ToBase64(JSON.stringify(updatedNotes, null, 2)),
+                  encoding: 'base64',
+                },
+              },
+              'notes'
+            );
+            treeMap.set(BACKUP_NOTES_PATH, {
+              path: BACKUP_NOTES_PATH,
+              mode: '100644',
+              type: 'blob',
+              sha: notesBlobResp.sha,
+            });
+          }
+
+          const newTree = await ghRequest(
+            `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/git/trees`,
+            {
+              method: 'POST',
+              body: { tree: Array.from(treeMap.values()) },
+            },
+            'notes'
+          );
+          updateSteps(1, 'done', newFolder);
+
+          updateSteps(2, 'active', 'создание коммита');
+          setRestoreProgress(85, 'Создание коммита...');
+          const newCommit = await ghRequest(
+            `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/git/commits`,
+            {
+              method: 'POST',
+              body: {
+                message: commitMsg,
+                tree: newTree.sha,
+                parents: [parentCommitSha],
+              },
+            },
+            'notes'
+          );
+
+          await ghRequest(
+            `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/git/refs/heads/${encodeGitHubPath(branch)}`,
+            {
+              method: 'PATCH',
+              body: { sha: newCommit.sha },
+            },
+            'notes'
+          );
+          updateSteps(2, 'done', `коммит ${newCommit.sha.slice(0, 7)}`);
+
+          setRestoreProgress(100, 'Изменения сохранены!');
+          el.restoreSuccessTitle.textContent = 'Бэкап обновлён!';
+          el.restoreCommitLink.href = `${state.selectedRepo.html_url}/commit/${newCommit.sha}`;
+          el.restoreSuccessDetails.textContent = `Папка: ${BACKUPS_DIR}/${newFolder}/ (коммит ${newCommit.sha.slice(0, 7)}).`;
+          el.restoreSuccessBox.classList.remove('hidden');
+
+          showToast('Изменения бэкапа сохранены!', 'success');
+          await loadBranchesAndTree(branch);
+        } catch (err) {
+          const activeIdx = steps.findIndex((st) => st.status === 'active');
+          if (activeIdx >= 0) updateSteps(activeIdx, 'error', 'ошибка');
+          el.restoreErrorBox.textContent = err.message || 'Не удалось обновить бэкап.';
+          el.restoreErrorBox.classList.remove('hidden');
+        } finally {
+          state.isBusy = false;
+          state.pendingEditBackup = null;
+        }
+      }
+
+      // --- Create New Branch ---
+      function openCreateBranchModal() {
+        if (!state.selectedRepo || state.isEmptyRepo || state.branches.length === 0) {
+          showToast('Сначала загрузите хотя бы один файл в пустой репозиторий, чтобы создать ветку.', 'error');
+          return;
+        }
+        el.createBranchError.classList.add('hidden');
+        el.newBranchNameInput.value = '';
+        el.newBranchSourceSelect.innerHTML = state.branches.map((b) =>
+          `<option value="${escapeHtml(b.name)}" ${b.name === state.selectedBranch ? 'selected' : ''}>${escapeHtml(b.name)}</option>`
+        ).join('');
+        el.modalCreateBranch.classList.remove('hidden');
+        setTimeout(() => el.newBranchNameInput.focus(), 50);
+      }
+
+      async function handleCreateBranchSubmit(e) {
+        e.preventDefault();
+        if (!state.selectedRepo) return;
+        const newName = el.newBranchNameInput.value.trim();
+        const sourceBranch = el.newBranchSourceSelect.value;
+
+        if (!newName || /\s/.test(newName) || newName.startsWith('/') || newName.endsWith('/') || newName.includes('..')) {
+          el.createBranchError.textContent = 'Некорректное имя ветки (без пробелов и «..»).';
+          el.createBranchError.classList.remove('hidden');
+          return;
+        }
+        if (state.branches.some((b) => b.name === newName)) {
+          el.createBranchError.textContent = `Ветка «${newName}» уже существует.`;
+          el.createBranchError.classList.remove('hidden');
+          return;
+        }
+
+        el.createBranchError.classList.add('hidden');
+        el.btnSubmitCreateBranch.disabled = true;
+        el.btnSubmitCreateBranch.textContent = 'Создание...';
+
+        const owner = state.selectedRepo.owner.login;
+        const repoName = state.selectedRepo.name;
+
+        try {
+          const refData = await ghRequest(
+            `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/git/ref/heads/${encodeGitHubPath(sourceBranch)}`,
+            {},
+            'branch'
+          );
+          await ghRequest(
+            `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/git/refs`,
+            {
+              method: 'POST',
+              body: {
+                ref: `refs/heads/${newName}`,
+                sha: refData.object.sha,
+              },
+            },
+            'branch'
+          );
+
+          el.modalCreateBranch.classList.add('hidden');
+          showToast(`Ветка «${newName}» создана и выбрана!`, 'success');
+          await loadBranchesAndTree(newName);
+        } catch (err) {
+          el.createBranchError.textContent = err.message || 'Не удалось создать ветку.';
+          el.createBranchError.classList.remove('hidden');
+        } finally {
+          el.btnSubmitCreateBranch.disabled = false;
+          el.btnSubmitCreateBranch.textContent = 'Создать и переключиться';
+        }
+      }
+
+      // --- GitHub Pages Settings Management ---
+      function renderPagesBranchOptions() {
+        const currentBranch = (state.pagesInfo && state.pagesInfo.source && state.pagesInfo.source.branch)
+          || state.selectedBranch
+          || (state.selectedRepo && state.selectedRepo.default_branch)
+          || 'main';
+
+        const options = state.branches.length > 0
+          ? state.branches.map((b) => `<option value="${escapeHtml(b.name)}" ${b.name === currentBranch ? 'selected' : ''}>${escapeHtml(b.name)}</option>`)
+          : [`<option value="${escapeHtml(currentBranch)}" selected>${escapeHtml(currentBranch)}</option>`];
+
+        el.pagesBranchSelect.innerHTML = options.join('');
+      }
+
+      function renderPagesSettingsPanel() {
+        const pages = state.pagesInfo;
+        el.pagesSettingsError.classList.add('hidden');
+        el.pagesSettingsSuccess.classList.add('hidden');
+
+        if (pages && pages.html_url) {
+          el.repoPagesLinkBadge.href = pages.html_url;
+          el.repoPagesLinkBadge.classList.remove('hidden');
+          el.tabPagesStatusDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+          el.btnDisablePages.classList.remove('hidden');
+          el.btnSavePages.textContent = 'Сохранить настройки';
+
+          const srcBranch = (pages.source && pages.source.branch) || '—';
+          const srcPath = (pages.source && pages.source.path) || '/';
+          const statusLabel = pages.status === 'built' ? 'Опубликован' : (pages.status === 'building' ? 'Собирается…' : (pages.status || 'Включён'));
+
+          el.pagesSettingsStatusCard.className = 'rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 space-y-2 text-xs text-emerald-900';
+          el.pagesSettingsStatusCard.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 font-semibold text-emerald-800">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                <span>GitHub Pages включён (${escapeHtml(statusLabel)})</span>
+              </div>
+              <a href="${escapeHtml(pages.html_url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-medium transition">
+                <span>Открыть сайт</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+              </a>
+            </div>
+            <div class="flex flex-wrap gap-x-4 gap-y-1 text-emerald-800/80">
+              <span>Адрес: <a href="${escapeHtml(pages.html_url)}" target="_blank" rel="noopener noreferrer" class="font-mono underline">${escapeHtml(pages.html_url)}</a></span>
+              <span>Источник: <code class="font-mono">${escapeHtml(srcBranch)} (${escapeHtml(srcPath)})</code></span>
+              ${pages.cname ? `<span>Домен: <code class="font-mono">${escapeHtml(pages.cname)}</code></span>` : ''}
+            </div>
+          `;
+
+          renderPagesBranchOptions();
+          el.pagesPathSelect.value = srcPath === '/docs' ? '/docs' : '/';
+          el.pagesCnameInput.value = pages.cname || '';
+        } else {
+          el.repoPagesLinkBadge.classList.add('hidden');
+          el.tabPagesStatusDot.className = 'w-2 h-2 rounded-full bg-slate-300';
+          el.btnDisablePages.classList.add('hidden');
+          el.btnSavePages.textContent = 'Включить GitHub Pages';
+
+          el.pagesSettingsStatusCard.className = 'rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600';
+          el.pagesSettingsStatusCard.innerHTML = 'GitHub Pages сейчас не включён для этого репозитория. Выберите ветку и папку ниже, чтобы опубликовать сайт.';
+
+          renderPagesBranchOptions();
+          el.pagesPathSelect.value = '/';
+          el.pagesCnameInput.value = '';
+        }
+      }
+
+      async function refreshPagesSettings() {
+        if (!state.selectedRepo) return;
+        const owner = state.selectedRepo.owner.login;
+        const repoName = state.selectedRepo.name;
+        el.pagesSettingsStatusCard.textContent = 'Обновление статуса GitHub Pages...';
+        state.pagesInfo = await fetchRepoPagesInfo(owner, repoName);
+        renderPagesSettingsPanel();
+      }
+
+      async function handleSavePagesSettings(e) {
+        e.preventDefault();
+        if (!state.selectedRepo) return;
+
+        el.pagesSettingsError.classList.add('hidden');
+        el.pagesSettingsSuccess.classList.add('hidden');
+
+        if (state.isEmptyRepo) {
+          el.pagesSettingsError.textContent = 'Нельзя включить GitHub Pages для пустого репозитория — сначала загрузите файлы.';
+          el.pagesSettingsError.classList.remove('hidden');
+          return;
+        }
+
+        const owner = state.selectedRepo.owner.login;
+        const repoName = state.selectedRepo.name;
+        const branch = el.pagesBranchSelect.value || state.selectedBranch;
+        const path = el.pagesPathSelect.value || '/';
+        const cname = el.pagesCnameInput.value.trim();
+
+        el.btnSavePages.disabled = true;
+        const isEnabled = Boolean(state.pagesInfo);
+
+        try {
+          if (!isEnabled) {
+            await ghRequest(
+              `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/pages`,
+              {
+                method: 'POST',
+                body: { source: { branch, path } },
+              },
+              'pages'
+            );
+            if (cname) {
+              await ghRequest(
+                `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/pages`,
+                {
+                  method: 'PUT',
+                  body: { cname, source: { branch, path } },
+                },
+                'pages'
+              );
+            }
+          } else {
+            await ghRequest(
+              `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/pages`,
+              {
+                method: 'PUT',
+                body: {
+                  cname: cname || null,
+                  source: { branch, path },
+                },
+              },
+              'pages'
+            );
+          }
+
+          await refreshPagesSettings();
+          el.pagesSettingsSuccess.textContent = isEnabled
+            ? 'Настройки GitHub Pages обновлены.'
+            : 'GitHub Pages успешно включён! Сайт будет опубликован в течение минуты.';
+          el.pagesSettingsSuccess.classList.remove('hidden');
+          showToast('Настройки GitHub Pages сохранены!', 'success');
+        } catch (err) {
+          el.pagesSettingsError.textContent = err.message || 'Не удалось обновить настройки GitHub Pages. Для приватных репозиториев требуется платный тариф GitHub, а у токена должны быть права Pages: Read and write.';
+          el.pagesSettingsError.classList.remove('hidden');
+        } finally {
+          el.btnSavePages.disabled = false;
+        }
+      }
+
+      async function executeDisablePages() {
+        el.modalConfirmDisablePages.classList.add('hidden');
+        if (!state.selectedRepo) return;
+
+        el.pagesSettingsError.classList.add('hidden');
+        el.pagesSettingsSuccess.classList.add('hidden');
+        const owner = state.selectedRepo.owner.login;
+        const repoName = state.selectedRepo.name;
+
+        try {
+          await ghRequest(
+            `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/pages`,
+            { method: 'DELETE' },
+            'pages'
+          );
+          state.pagesInfo = null;
+          renderPagesSettingsPanel();
+          el.pagesSettingsSuccess.textContent = 'GitHub Pages отключён для этого репозитория.';
+          el.pagesSettingsSuccess.classList.remove('hidden');
+          showToast('GitHub Pages отключён.', 'info');
+        } catch (err) {
+          el.pagesSettingsError.textContent = err.message || 'Не удалось отключить GitHub Pages.';
+          el.pagesSettingsError.classList.remove('hidden');
+        }
+      }
+
       // --- Create New Repository ---
       function openCreateRepoModal() {
         state.newlyCreatedRepo = null;
@@ -3064,20 +3838,28 @@
       function switchTab(tabName) {
         state.activeTab = tabName;
         const isUpload = tabName === 'upload';
+        const isBackups = tabName === 'backups';
+        const isPages = tabName === 'pages';
 
         el.tabPanelUpload.classList.toggle('hidden', !isUpload);
-        el.tabPanelBackups.classList.toggle('hidden', isUpload);
+        el.tabPanelBackups.classList.toggle('hidden', !isBackups);
+        el.tabPanelPages.classList.toggle('hidden', !isPages);
 
         el.tabBtnUpload.setAttribute('aria-selected', String(isUpload));
-        el.tabBtnBackups.setAttribute('aria-selected', String(!isUpload));
+        el.tabBtnBackups.setAttribute('aria-selected', String(isBackups));
+        el.tabBtnPages.setAttribute('aria-selected', String(isPages));
 
         el.tabBtnUpload.className = isUpload
-          ? 'py-3.5 text-sm font-medium border-b-2 border-indigo-600 text-indigo-600 transition'
-          : 'py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition';
+          ? 'py-3.5 text-sm font-medium border-b-2 border-indigo-600 text-indigo-600 transition whitespace-nowrap'
+          : 'py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition whitespace-nowrap';
 
-        el.tabBtnBackups.className = !isUpload
-          ? 'py-3.5 text-sm font-medium border-b-2 border-indigo-600 text-indigo-600 transition flex items-center gap-2'
-          : 'py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex items-center gap-2';
+        el.tabBtnBackups.className = isBackups
+          ? 'py-3.5 text-sm font-medium border-b-2 border-indigo-600 text-indigo-600 transition flex items-center gap-2 whitespace-nowrap'
+          : 'py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex items-center gap-2 whitespace-nowrap';
+
+        el.tabBtnPages.className = isPages
+          ? 'py-3.5 text-sm font-medium border-b-2 border-indigo-600 text-indigo-600 transition flex items-center gap-2 whitespace-nowrap'
+          : 'py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex items-center gap-2 whitespace-nowrap';
       }
 
       // --- Event Listeners ---
@@ -3149,6 +3931,27 @@
 
       el.tabBtnUpload.addEventListener('click', () => switchTab('upload'));
       el.tabBtnBackups.addEventListener('click', () => switchTab('backups'));
+      el.tabBtnPages.addEventListener('click', () => switchTab('pages'));
+
+      el.btnOpenCreateBranch.addEventListener('click', openCreateBranchModal);
+      el.btnCloseCreateBranch.addEventListener('click', () => el.modalCreateBranch.classList.add('hidden'));
+      el.btnCancelCreateBranch.addEventListener('click', () => el.modalCreateBranch.classList.add('hidden'));
+      el.createBranchForm.addEventListener('submit', handleCreateBranchSubmit);
+
+      el.btnDownloadBranchZip.addEventListener('click', handleDownloadBranchZip);
+
+      el.btnRefreshPagesSettings.addEventListener('click', refreshPagesSettings);
+      el.pagesSettingsForm.addEventListener('submit', handleSavePagesSettings);
+      el.btnDisablePages.addEventListener('click', () => el.modalConfirmDisablePages.classList.remove('hidden'));
+      el.btnCloseDisablePages.addEventListener('click', () => el.modalConfirmDisablePages.classList.add('hidden'));
+      el.btnCancelDisablePages.addEventListener('click', () => el.modalConfirmDisablePages.classList.add('hidden'));
+      el.btnExecuteDisablePages.addEventListener('click', executeDisablePages);
+
+      el.btnCloseEditBackup.addEventListener('click', () => el.modalEditBackup.classList.add('hidden'));
+      el.btnCancelEditBackup.addEventListener('click', () => el.modalEditBackup.classList.add('hidden'));
+      el.editBackupVersionInput.addEventListener('input', updateEditBackupPreview);
+      el.editBackupNameInput.addEventListener('input', updateEditBackupPreview);
+      el.editBackupForm.addEventListener('submit', handleEditBackupSubmit);
 
       // ZIP dropzone events
       el.zipDropZone.addEventListener('click', (e) => {
@@ -3267,6 +4070,20 @@
           const idx = toggleBtn.getAttribute('data-toggle-backup');
           const drawer = document.getElementById(`backupFilesDrawer-${idx}`);
           if (drawer) drawer.classList.toggle('hidden');
+          return;
+        }
+        const downloadBtn = e.target.closest('[data-download-backup]');
+        if (downloadBtn) {
+          const idx = Number(downloadBtn.getAttribute('data-download-backup'));
+          const backupObj = state.backups[idx];
+          if (backupObj) handleDownloadBackupZip(backupObj);
+          return;
+        }
+        const editBtn = e.target.closest('[data-edit-backup]');
+        if (editBtn) {
+          const idx = Number(editBtn.getAttribute('data-edit-backup'));
+          const backupObj = state.backups[idx];
+          if (backupObj) openEditBackupModal(backupObj);
           return;
         }
         const restoreBtn = e.target.closest('[data-restore-backup]');
@@ -3470,6 +4287,9 @@
           el.modalConfirmUpload.classList.add('hidden');
           el.modalConfirmRestore.classList.add('hidden');
           el.modalConfirmDeleteBackup.classList.add('hidden');
+          el.modalCreateBranch.classList.add('hidden');
+          el.modalEditBackup.classList.add('hidden');
+          el.modalConfirmDisablePages.classList.add('hidden');
           el.modalInstallPwa.classList.add('hidden');
         }
       });
