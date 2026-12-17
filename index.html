@@ -151,70 +151,63 @@
       </div>
     </section>
 
-    <!-- App Workspace View -->
+    <!-- App Workspace View (Multi-screen: Main Menu <-> Selected Repository) -->
     <section id="workspaceSection" class="hidden">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-        <!-- Left Column: Repository List -->
-        <aside class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-          <div class="p-4 border-b border-slate-100 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <h2 class="text-sm font-semibold text-slate-900">Репозитории</h2>
-                <span id="repoCountBadge" class="text-xs font-medium bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">0</span>
-              </div>
-              <button id="btnRefreshRepos" type="button" title="Обновить список репозиториев" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">
-                <svg id="iconRefreshRepos" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-                <span>Обновить</span>
-              </button>
-            </div>
-            <div class="relative">
+      <!-- SCREEN 2: Main Menu — Repositories Grid -->
+      <div id="reposMenuView" class="space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <h2 class="text-base font-semibold text-slate-900">Мои репозитории</h2>
+            <span id="repoCountBadge" class="text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200/70 px-2.5 py-0.5 rounded-full">0</span>
+          </div>
+          <div class="flex items-center gap-2 flex-1 sm:max-w-md">
+            <div class="relative flex-1">
               <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
               <input
                 id="repoSearchInput"
                 type="text"
-                placeholder="Поиск по названию..."
+                placeholder="Поиск репозитория..."
                 class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
               />
             </div>
+            <button id="btnRefreshRepos" type="button" title="Обновить список репозиториев" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-xs sm:text-sm font-medium text-slate-700 transition shrink-0">
+              <svg id="iconRefreshRepos" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              <span class="hidden sm:inline">Обновить</span>
+            </button>
           </div>
+        </div>
 
-          <div id="repoListError" class="hidden m-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700"></div>
+        <div id="repoListError" class="hidden p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700"></div>
 
-          <div id="repoListContainer" class="divide-y divide-slate-100 max-h-[580px] overflow-y-auto custom-scroll">
-            <!-- Populated dynamically -->
-          </div>
-        </aside>
+        <div id="repoListContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
 
-        <!-- Right Column: Active Repository Workspace -->
-        <div class="lg:col-span-8 space-y-5">
+      <!-- SCREEN 3: Selected Repository Workspace -->
+      <div id="repoDetailPanel" class="hidden space-y-4">
 
-          <!-- Empty Selection State -->
-          <div id="noRepoSelectedCard" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-10 text-center">
-            <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-4">
-              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
-            </div>
-            <h3 class="text-base font-semibold text-slate-900 mb-1">Выберите репозиторий</h3>
-            <p class="text-sm text-slate-500 max-w-md mx-auto">Выберите репозиторий из списка слева, чтобы обновить его из ZIP-архива или восстановить резервную копию, либо создайте новый репозиторий.</p>
-          </div>
-
-          <!-- Selected Repo Panel -->
-          <div id="repoDetailPanel" class="hidden space-y-5">
-
-            <!-- Repo Info & Branch Bar -->
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div class="min-w-0">
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <h2 id="activeRepoName" class="text-lg font-semibold text-slate-900 truncate"></h2>
-                    <span id="activeRepoVisibility" class="text-xs font-medium px-2 py-0.5 rounded-full"></span>
-                    <a id="activeRepoLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs text-indigo-600 hover:text-indigo-800 font-medium">
-                      <span>Открыть на GitHub</span>
-                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-                    </a>
-                  </div>
-                  <p id="activeRepoDesc" class="text-sm text-slate-500 mt-1"></p>
+        <!-- Compact Repo Top Bar with Back Button -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="flex items-start gap-3 min-w-0">
+              <button id="btnBackToRepos" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs sm:text-sm font-medium text-slate-700 transition shrink-0 mt-0.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                <span>Назад</span>
+              </button>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h2 id="activeRepoName" class="text-base sm:text-lg font-semibold text-slate-900 truncate"></h2>
+                  <span id="activeRepoVisibility" class="text-xs font-medium px-2 py-0.5 rounded-full"></span>
+                  <a id="activeRepoLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs text-indigo-600 hover:text-indigo-800 font-medium">
+                    <span>GitHub</span>
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                  </a>
                 </div>
+                <p id="activeRepoDesc" class="text-xs text-slate-500 mt-0.5 truncate"></p>
+              </div>
+            </div>
 
                 <div class="flex flex-wrap items-center gap-2 shrink-0">
                   <label for="branchSelect" class="text-xs font-medium text-slate-500">Ветка:</label>
@@ -273,240 +266,253 @@
                 </button>
               </div>
 
-              <!-- TAB 1: Upload ZIP -->
-              <div id="tabPanelUpload" class="p-5 sm:p-6 space-y-6">
+              <!-- TAB 1: Upload ZIP (Compact 2-column layout with collapsible settings) -->
+              <div id="tabPanelUpload" class="p-4 sm:p-5">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
-                <!-- Drop Zone -->
-                <div>
-                  <input id="zipFileInput" type="file" accept=".zip,application/zip,application/x-zip-compressed" class="hidden" />
-                  <div
-                    id="zipDropZone"
-                    class="border-2 border-dashed border-slate-300 rounded-2xl p-6 sm:p-8 text-center hover:border-indigo-400 hover:bg-slate-50/70 transition cursor-pointer"
-                  >
-                    <div id="zipEmptyPrompt">
-                      <div class="w-12 h-12 mx-auto rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-3">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
-                      </div>
-                      <p class="text-sm font-medium text-slate-800">Перетащите .zip архив сюда или нажмите для выбора</p>
-                      <p class="text-xs text-slate-500 mt-1">Архив распаковывается локально в браузере; служебные файлы (.git, .DS_Store, __MACOSX) пропускаются автоматически</p>
-                    </div>
-
-                    <div id="zipSelectedInfo" class="hidden flex-col sm:flex-row items-center justify-between gap-4 text-left">
-                      <div class="flex items-center gap-3 min-w-0">
-                        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>
-                        </div>
-                        <div class="min-w-0">
-                          <p id="zipFileName" class="text-sm font-semibold text-slate-900 truncate"></p>
-                          <p id="zipFileMeta" class="text-xs text-slate-500"></p>
-                        </div>
-                      </div>
-                      <div class="flex items-center gap-2 shrink-0">
-                        <button id="btnChangeZip" type="button" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-xs font-medium text-slate-700 transition">Выбрать другой</button>
-                        <button id="btnClearZip" type="button" class="px-3 py-1.5 rounded-lg border border-rose-200 hover:bg-rose-50 text-xs font-medium text-rose-600 transition">Очистить</button>
-                      </div>
-                    </div>
-                  </div>
-                  <div id="zipParseError" class="hidden mt-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700"></div>
-                </div>
-
-                <!-- Upload Options -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  <!-- Left Options: Archive & Backup -->
-                  <div class="space-y-4">
-                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
-                      <label class="flex items-start gap-2.5 cursor-pointer select-none">
-                        <input id="chkStripRoot" type="checkbox" checked class="mt-0.5 w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                        <div class="text-sm">
-                          <span class="font-medium text-slate-800 block">Убрать корневую папку архива</span>
-                          <span id="stripRootHint" class="text-xs text-slate-500">Если все файлы лежат в одной общей папке (например, project-main/)</span>
-                        </div>
-                      </label>
-                    </div>
-
-                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
-                      <label class="flex items-start gap-2.5 cursor-pointer select-none">
-                        <input id="chkCreateBackup" type="checkbox" checked class="mt-0.5 w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                        <div class="text-sm">
-                          <span class="font-medium text-slate-800 block">Сохранить резервную копию старых файлов</span>
-                          <span class="text-xs text-slate-500">Текущие файлы (кроме _backups/) будут скопированы без повторной загрузки</span>
-                        </div>
-                      </label>
-
-                      <label class="flex items-start gap-2.5 cursor-pointer select-none pt-2 border-t border-slate-200/70">
-                        <input id="chkBackupNewVersion" type="checkbox" checked class="mt-0.5 w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                        <div class="text-sm">
-                          <span class="font-medium text-slate-800 block">Сразу сохранить новую версию в бэкап</span>
-                          <span class="text-xs text-slate-500">Итоговые файлы после загрузки ZIP также попадут в <code class="font-mono">_backups/</code> тем же коммитом</span>
-                        </div>
-                      </label>
-
-                      <div id="backupVersionBlock" class="pt-2 border-t border-slate-200/70 space-y-3">
-                        <!-- Version Step Setting (saved on device) -->
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                          <div class="flex items-center gap-2">
-                            <label for="versionStepInput" class="text-xs font-medium text-slate-600 shrink-0">Шаг версии:</label>
-                            <input
-                              id="versionStepInput"
-                              type="text"
-                              inputmode="decimal"
-                              value="1"
-                              placeholder="0.1"
-                              class="w-20 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                            />
-                          </div>
-                          <div class="flex items-center gap-1">
-                            <button type="button" data-step-preset="0.1" class="px-2 py-1 rounded-md border border-slate-200 bg-white hover:bg-indigo-50 hover:border-indigo-300 text-[11px] font-mono text-slate-600 transition">0.1</button>
-                            <button type="button" data-step-preset="0.5" class="px-2 py-1 rounded-md border border-slate-200 bg-white hover:bg-indigo-50 hover:border-indigo-300 text-[11px] font-mono text-slate-600 transition">0.5</button>
-                            <button type="button" data-step-preset="1" class="px-2 py-1 rounded-md border border-slate-200 bg-white hover:bg-indigo-50 hover:border-indigo-300 text-[11px] font-mono text-slate-600 transition">1</button>
-                          </div>
-                        </div>
-
-                        <!-- Old Version Fields -->
-                        <div id="oldBackupFieldsRow" class="space-y-1.5 bg-white rounded-lg border border-slate-200 p-2.5">
-                          <span class="text-[11px] font-semibold uppercase tracking-wide text-slate-500 block">Старая версия (до обновления)</span>
-                          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-                            <input
-                              id="oldBackupVersionInput"
-                              type="text"
-                              value="v1"
-                              placeholder="v1.0"
-                              aria-label="Версия старого бэкапа"
-                              class="sm:col-span-4 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                            />
-                            <input
-                              id="oldBackupNameInput"
-                              type="text"
-                              placeholder="Название (напр. до-обновления)"
-                              aria-label="Название старого бэкапа"
-                              class="sm:col-span-8 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                            />
-                          </div>
-                        </div>
-
-                        <!-- New Version Fields -->
-                        <div id="newBackupFieldsRow" class="space-y-1.5 bg-white rounded-lg border border-indigo-200/80 p-2.5">
-                          <div class="flex items-center justify-between gap-2">
-                            <span class="text-[11px] font-semibold uppercase tracking-wide text-indigo-600">Новая версия (после обновления)</span>
-                            <button id="btnBumpNewVersion" type="button" class="text-[11px] font-mono font-medium px-2 py-0.5 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition">
-                              +1
-                            </button>
-                          </div>
-                          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-                            <input
-                              id="newBackupVersionInput"
-                              type="text"
-                              value="v2"
-                              placeholder="v1.1"
-                              aria-label="Версия нового бэкапа"
-                              class="sm:col-span-4 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                            />
-                            <input
-                              id="newBackupNameInput"
-                              type="text"
-                              placeholder="Название (напр. релиз-дизайна)"
-                              aria-label="Название нового бэкапа"
-                              class="sm:col-span-8 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                            />
-                          </div>
-                          <div id="versionSuggestionRow" class="hidden flex items-center justify-between gap-2 pt-0.5 text-[11px] text-slate-500">
-                            <span id="versionSuggestionText"></span>
-                            <button id="btnApplyVersionSuggestion" type="button" class="text-indigo-600 hover:text-indigo-800 font-medium underline shrink-0">Применить</button>
-                          </div>
-                        </div>
-
-                        <div id="backupFolderPreview" class="text-xs text-slate-600 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 font-mono break-all space-y-1"></div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <!-- Right Options: Update Mode & Commit Message -->
-                  <div class="space-y-4">
-                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2.5">
-                      <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Режим обновления</p>
-                      <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-indigo-300 transition">
-                        <input type="radio" name="updateMode" value="merge" checked class="mt-0.5 w-4 h-4 text-indigo-600 focus:ring-indigo-500" />
-                        <div class="text-sm">
-                          <span class="font-medium text-slate-800 block">Добавить и перезаписать файлы из архива</span>
-                          <span class="text-xs text-slate-500">Старые файлы, которых нет в архиве, останутся нетронутыми</span>
-                        </div>
-                      </label>
-                      <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-rose-300 transition">
-                        <input type="radio" name="updateMode" value="replace" class="mt-0.5 w-4 h-4 text-rose-600 focus:ring-rose-500" />
-                        <div class="text-sm">
-                          <span class="font-medium text-slate-800 block">Полная замена</span>
-                          <span class="text-xs text-slate-500">Удалить старые файлы, которых нет в архиве (папка <code class="font-mono">_backups/</code> сохраняется)</span>
-                        </div>
-                      </label>
-                    </div>
-
+                  <!-- Left Column: Dropzone, Commit & Action, Preview, Progress -->
+                  <div class="lg:col-span-7 space-y-4">
+                    <!-- Compact Drop Zone -->
                     <div>
-                      <label for="commitMessageInput" class="block text-xs font-medium text-slate-700 mb-1.5">Текст коммита</label>
-                      <input
-                        id="commitMessageInput"
-                        type="text"
-                        value="Update from ZIP"
-                        placeholder="Update from ZIP"
-                        class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
-                      />
+                      <input id="zipFileInput" type="file" accept=".zip,application/zip,application/x-zip-compressed" class="hidden" />
+                      <div
+                        id="zipDropZone"
+                        class="border-2 border-dashed border-slate-300 rounded-2xl p-5 text-center hover:border-indigo-400 hover:bg-slate-50/70 transition cursor-pointer"
+                      >
+                        <div id="zipEmptyPrompt" class="flex flex-col sm:flex-row items-center justify-center gap-3 text-center sm:text-left">
+                          <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                          </div>
+                          <div>
+                            <p class="text-sm font-medium text-slate-800">Перетащите .zip архив сюда или нажмите для выбора</p>
+                            <p class="text-xs text-slate-500 mt-0.5">Служебные файлы (.git, .DS_Store, __MACOSX) пропускаются автоматически</p>
+                          </div>
+                        </div>
+
+                        <div id="zipSelectedInfo" class="hidden flex-col sm:flex-row items-center justify-between gap-3 text-left">
+                          <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>
+                            </div>
+                            <div class="min-w-0">
+                              <p id="zipFileName" class="text-sm font-semibold text-slate-900 truncate"></p>
+                              <p id="zipFileMeta" class="text-xs text-slate-500"></p>
+                            </div>
+                          </div>
+                          <div class="flex items-center gap-2 shrink-0">
+                            <button id="btnChangeZip" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-xs font-medium text-slate-700 transition">Другой</button>
+                            <button id="btnClearZip" type="button" class="px-2.5 py-1.5 rounded-lg border border-rose-200 hover:bg-rose-50 text-xs font-medium text-rose-600 transition">Очистить</button>
+                          </div>
+                        </div>
+                      </div>
+                      <div id="zipParseError" class="hidden mt-2.5 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700"></div>
+                    </div>
+
+                    <!-- Commit Message & Primary Send Bar -->
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-end gap-2.5">
+                      <div class="flex-1">
+                        <label for="commitMessageInput" class="block text-xs font-medium text-slate-700 mb-1">Текст коммита</label>
+                        <input
+                          id="commitMessageInput"
+                          type="text"
+                          value="Update from ZIP"
+                          placeholder="Update from ZIP"
+                          class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+                        />
+                      </div>
+                      <button
+                        id="btnPrepareUpload"
+                        type="button"
+                        disabled
+                        class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-sm font-medium transition shadow-sm shrink-0"
+                      >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                        <span>Отправить на GitHub</span>
+                      </button>
+                    </div>
+
+                    <!-- Upload Progress & Result -->
+                    <div id="uploadProgressBox" class="hidden rounded-xl border border-indigo-200 bg-indigo-50/70 p-4 space-y-2.5">
+                      <div class="flex items-center justify-between text-xs font-medium text-indigo-900">
+                        <span id="uploadProgressLabel">Подготовка...</span>
+                        <span id="uploadProgressPercent">0%</span>
+                      </div>
+                      <div class="w-full h-2 bg-indigo-100 rounded-full overflow-hidden">
+                        <div id="uploadProgressBar" class="h-full bg-indigo-600 transition-all duration-200" style="width: 0%"></div>
+                      </div>
+                      <ol id="uploadStepsList" class="space-y-1.5 pt-1 text-xs"></ol>
+                    </div>
+
+                    <div id="uploadErrorBox" class="hidden rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-700"></div>
+
+                    <div id="uploadSuccessBox" class="hidden rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900 space-y-2.5">
+                      <div class="flex items-center gap-2 font-semibold text-emerald-800">
+                        <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span id="uploadSuccessTitle">Изменения успешно отправлены на GitHub!</span>
+                      </div>
+                      <p id="uploadSuccessDetails" class="text-xs text-emerald-800/90"></p>
+                      <div class="flex flex-wrap items-center gap-2 pt-0.5">
+                        <a id="uploadCommitLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium transition">
+                          <span>Открыть коммит на GitHub</span>
+                          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                        </a>
+                      </div>
+                      <!-- GitHub Pages Live Deployment Tracker -->
+                      <div id="uploadPagesStatusBox" class="hidden mt-2 pt-2.5 border-t border-emerald-200/80"></div>
+                    </div>
+
+                    <!-- File Preview (compact scrollable) -->
+                    <div id="zipPreviewSection" class="hidden space-y-2.5">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="text-xs font-semibold uppercase tracking-wide text-slate-500">Предпросмотр файлов</h3>
+                        <div id="zipPreviewBadges" class="flex flex-wrap items-center gap-1.5 text-xs"></div>
+                      </div>
+                      <div class="rounded-xl border border-slate-200 overflow-hidden bg-white">
+                        <div class="max-h-52 overflow-y-auto custom-scroll divide-y divide-slate-100" id="zipPreviewList"></div>
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                <!-- File Preview -->
-                <div id="zipPreviewSection" class="hidden space-y-3">
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <h3 class="text-sm font-semibold text-slate-900">Предпросмотр изменений</h3>
-                    <div id="zipPreviewBadges" class="flex flex-wrap items-center gap-2 text-xs"></div>
-                  </div>
+                  <!-- Right Column: Collapsible Compact Settings -->
+                  <div class="lg:col-span-5 space-y-3">
 
-                  <div class="rounded-xl border border-slate-200 overflow-hidden bg-white">
-                    <div class="max-h-64 overflow-y-auto custom-scroll divide-y divide-slate-100" id="zipPreviewList">
-                    </div>
-                  </div>
-                </div>
+                    <!-- Collapsible Panel 1: Backups & Versions -->
+                    <details open class="group rounded-xl bg-slate-50 border border-slate-200/80 overflow-hidden">
+                      <summary class="px-3.5 py-2.5 cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-semibold text-slate-800 hover:bg-slate-100/70 transition list-none">
+                        <span class="flex items-center gap-2">
+                          <svg class="w-4 h-4 text-indigo-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+                          <span>Резервное копирование и версии</span>
+                        </span>
+                        <svg class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                      </summary>
+                      <div class="px-3.5 pb-3.5 pt-2 border-t border-slate-200/70 space-y-2.5">
+                        <label class="flex items-center gap-2 cursor-pointer select-none text-xs">
+                          <input id="chkCreateBackup" type="checkbox" checked class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+                          <span class="font-medium text-slate-800">Сохранить бэкап старых файлов</span>
+                        </label>
 
-                <!-- Upload Progress & Result -->
-                <div id="uploadProgressBox" class="hidden rounded-xl border border-indigo-200 bg-indigo-50/70 p-4 space-y-3">
-                  <div class="flex items-center justify-between text-xs font-medium text-indigo-900">
-                    <span id="uploadProgressLabel">Подготовка...</span>
-                    <span id="uploadProgressPercent">0%</span>
-                  </div>
-                  <div class="w-full h-2 bg-indigo-100 rounded-full overflow-hidden">
-                    <div id="uploadProgressBar" class="h-full bg-indigo-600 transition-all duration-200" style="width: 0%"></div>
-                  </div>
-                  <ol id="uploadStepsList" class="space-y-1.5 pt-1 text-xs"></ol>
-                </div>
+                        <label class="flex items-center gap-2 cursor-pointer select-none text-xs">
+                          <input id="chkBackupNewVersion" type="checkbox" checked class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+                          <span class="font-medium text-slate-800">Сразу сохранить новую версию в бэкап</span>
+                        </label>
 
-                <div id="uploadErrorBox" class="hidden rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700"></div>
+                        <div id="backupVersionBlock" class="pt-2 border-t border-slate-200/70 space-y-2.5">
+                          <!-- Version Step Setting (saved on device) -->
+                          <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-1.5">
+                              <label for="versionStepInput" class="text-xs font-medium text-slate-600 shrink-0">Шаг:</label>
+                              <input
+                                id="versionStepInput"
+                                type="text"
+                                inputmode="decimal"
+                                value="1"
+                                placeholder="0.1"
+                                class="w-16 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                              />
+                            </div>
+                            <div class="flex items-center gap-1">
+                              <button type="button" data-step-preset="0.1" class="px-2 py-1 rounded-md border border-slate-200 bg-white hover:bg-indigo-50 hover:border-indigo-300 text-[11px] font-mono text-slate-600 transition">0.1</button>
+                              <button type="button" data-step-preset="0.5" class="px-2 py-1 rounded-md border border-slate-200 bg-white hover:bg-indigo-50 hover:border-indigo-300 text-[11px] font-mono text-slate-600 transition">0.5</button>
+                              <button type="button" data-step-preset="1" class="px-2 py-1 rounded-md border border-slate-200 bg-white hover:bg-indigo-50 hover:border-indigo-300 text-[11px] font-mono text-slate-600 transition">1</button>
+                            </div>
+                          </div>
 
-                <div id="uploadSuccessBox" class="hidden rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900 space-y-2.5">
-                  <div class="flex items-center gap-2 font-semibold text-emerald-800">
-                    <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    <span id="uploadSuccessTitle">Изменения успешно отправлены на GitHub!</span>
-                  </div>
-                  <p id="uploadSuccessDetails" class="text-xs text-emerald-800/90"></p>
-                  <div class="flex flex-wrap items-center gap-2 pt-0.5">
-                    <a id="uploadCommitLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium transition">
-                      <span>Открыть коммит на GitHub</span>
-                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-                    </a>
-                  </div>
-                  <!-- GitHub Pages Live Deployment Tracker -->
-                  <div id="uploadPagesStatusBox" class="hidden mt-2 pt-2.5 border-t border-emerald-200/80"></div>
-                </div>
+                          <!-- Old Version Fields -->
+                          <div id="oldBackupFieldsRow" class="space-y-1.5 bg-white rounded-lg border border-slate-200 p-2">
+                            <span class="text-[11px] font-semibold text-slate-500 block">Старая версия</span>
+                            <div class="grid grid-cols-12 gap-1.5">
+                              <input
+                                id="oldBackupVersionInput"
+                                type="text"
+                                value="v1"
+                                placeholder="v1.0"
+                                aria-label="Версия старого бэкапа"
+                                class="col-span-4 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                              />
+                              <input
+                                id="oldBackupNameInput"
+                                type="text"
+                                placeholder="Название (необяз.)"
+                                aria-label="Название старого бэкапа"
+                                class="col-span-8 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                              />
+                            </div>
+                          </div>
 
-                <!-- Action Button -->
-                <div class="flex items-center justify-end pt-2 border-t border-slate-100">
-                  <button
-                    id="btnPrepareUpload"
-                    type="button"
-                    disabled
-                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-sm font-medium transition shadow-sm"
-                  >
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-                    <span>Отправить на GitHub</span>
-                  </button>
+                          <!-- New Version Fields -->
+                          <div id="newBackupFieldsRow" class="space-y-1.5 bg-white rounded-lg border border-indigo-200/80 p-2">
+                            <div class="flex items-center justify-between gap-2">
+                              <span class="text-[11px] font-semibold text-indigo-600">Новая версия</span>
+                              <button id="btnBumpNewVersion" type="button" class="text-[11px] font-mono font-medium px-2 py-0.5 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition">
+                                +1
+                              </button>
+                            </div>
+                            <div class="grid grid-cols-12 gap-1.5">
+                              <input
+                                id="newBackupVersionInput"
+                                type="text"
+                                value="v2"
+                                placeholder="v1.1"
+                                aria-label="Версия нового бэкапа"
+                                class="col-span-4 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                              />
+                              <input
+                                id="newBackupNameInput"
+                                type="text"
+                                placeholder="Название (необяз.)"
+                                aria-label="Название нового бэкапа"
+                                class="col-span-8 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                              />
+                            </div>
+                            <div id="versionSuggestionRow" class="hidden flex items-center justify-between gap-2 pt-0.5 text-[11px] text-slate-500">
+                              <span id="versionSuggestionText"></span>
+                              <button id="btnApplyVersionSuggestion" type="button" class="text-indigo-600 hover:text-indigo-800 font-medium underline shrink-0">Применить</button>
+                            </div>
+                          </div>
+
+                          <div id="backupFolderPreview" class="text-[11px] text-slate-600 bg-white border border-slate-200 rounded-lg px-2 py-1.5 font-mono break-all space-y-1"></div>
+                        </div>
+                      </div>
+                    </details>
+
+                    <!-- Collapsible Panel 2: Mode & Archive Options -->
+                    <details class="group rounded-xl bg-slate-50 border border-slate-200/80 overflow-hidden">
+                      <summary class="px-3.5 py-2.5 cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-semibold text-slate-800 hover:bg-slate-100/70 transition list-none">
+                        <span class="flex items-center gap-2">
+                          <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+                          <span>Режим обновления и архив</span>
+                        </span>
+                        <svg class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                      </summary>
+                      <div class="px-3.5 pb-3.5 pt-2 border-t border-slate-200/70 space-y-2.5">
+                        <label class="flex items-start gap-2 cursor-pointer select-none text-xs">
+                          <input id="chkStripRoot" type="checkbox" checked class="mt-0.5 w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+                          <div>
+                            <span class="font-medium text-slate-800 block">Убрать корневую папку архива</span>
+                            <span id="stripRootHint" class="text-[11px] text-slate-500">Если все файлы лежат в одной общей папке</span>
+                          </div>
+                        </label>
+
+                        <div class="space-y-1.5 pt-1 border-t border-slate-200/70">
+                          <label class="flex items-start gap-2 p-2 rounded-lg bg-white border border-slate-200 cursor-pointer hover:border-indigo-300 transition text-xs">
+                            <input type="radio" name="updateMode" value="merge" checked class="mt-0.5 w-4 h-4 text-indigo-600 focus:ring-indigo-500" />
+                            <div>
+                              <span class="font-medium text-slate-800 block">Добавить и перезаписать</span>
+                              <span class="text-[11px] text-slate-500">Старые файлы вне архива останутся</span>
+                            </div>
+                          </label>
+                          <label class="flex items-start gap-2 p-2 rounded-lg bg-white border border-slate-200 cursor-pointer hover:border-rose-300 transition text-xs">
+                            <input type="radio" name="updateMode" value="replace" class="mt-0.5 w-4 h-4 text-rose-600 focus:ring-rose-500" />
+                            <div>
+                              <span class="font-medium text-slate-800 block">Полная замена</span>
+                              <span class="text-[11px] text-slate-500">Удалить лишние файлы (<code class="font-mono">_backups/</code> сохраняется)</span>
+                            </div>
+                          </label>
+                        </div>
+                      </div>
+                    </details>
+
+                  </div>
                 </div>
               </div>
 
@@ -612,8 +618,6 @@
               </div>
             </div>
 
-          </div>
-        </div>
       </div>
     </section>
   </main>
@@ -975,7 +979,8 @@
         repoListError: document.getElementById('repoListError'),
         repoListContainer: document.getElementById('repoListContainer'),
 
-        noRepoSelectedCard: document.getElementById('noRepoSelectedCard'),
+        reposMenuView: document.getElementById('reposMenuView'),
+        btnBackToRepos: document.getElementById('btnBackToRepos'),
         repoDetailPanel: document.getElementById('repoDetailPanel'),
         activeRepoName: document.getElementById('activeRepoName'),
         activeRepoVisibility: document.getElementById('activeRepoVisibility'),
@@ -1511,9 +1516,22 @@
         el.authErrorBox.classList.remove('hidden');
       }
 
+      function showReposMainMenu() {
+        stopPagesPolling();
+        state.selectedRepo = null;
+        clearZipSelection();
+        hideUploadAlerts();
+        hideRestoreAlerts();
+        el.repoDetailPanel.classList.add('hidden');
+        el.reposMenuView.classList.remove('hidden');
+        renderRepoList();
+      }
+
       function enterWorkspace() {
         el.authSection.classList.add('hidden');
         el.workspaceSection.classList.remove('hidden');
+        el.reposMenuView.classList.remove('hidden');
+        el.repoDetailPanel.classList.add('hidden');
         el.headerAuthControls.classList.remove('hidden');
         el.headerAuthControls.classList.add('flex');
         el.headerUserLogin.textContent = state.user.login || '';
@@ -1916,7 +1934,7 @@
         el.workspaceSection.classList.add('hidden');
         el.headerAuthControls.classList.add('hidden');
         el.headerAuthControls.classList.remove('flex');
-        el.noRepoSelectedCard.classList.remove('hidden');
+        el.reposMenuView.classList.remove('hidden');
         el.repoDetailPanel.classList.add('hidden');
         el.authSection.classList.remove('hidden');
         showToast('Токен очищен, выполнен выход.', 'info');
@@ -1963,35 +1981,31 @@
 
       function renderRepoList() {
         if (state.filteredRepos.length === 0) {
-          el.repoListContainer.innerHTML = '<div class="p-6 text-center text-xs text-slate-500">Репозитории не найдены.</div>';
+          el.repoListContainer.innerHTML = '<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-500">Репозитории не найдены.</div>';
           return;
         }
 
         const html = state.filteredRepos.map((repo) => {
-          const isSelected = state.selectedRepo && state.selectedRepo.id === repo.id;
           const badgeClass = repo.private
             ? 'bg-amber-50 text-amber-700 border-amber-200'
             : 'bg-emerald-50 text-emerald-700 border-emerald-200';
           const badgeLabel = repo.private ? 'Приватный' : 'Публичный';
-          const rowClass = isSelected
-            ? 'bg-indigo-50/70 border-l-4 border-l-indigo-600'
-            : 'hover:bg-slate-50 border-l-4 border-l-transparent';
 
           return `
-            <div class="p-3.5 transition cursor-pointer ${rowClass}" data-repo-id="${repo.id}">
+            <div class="bg-white rounded-2xl border border-slate-200 hover:border-indigo-300 hover:shadow-md p-4 transition cursor-pointer flex flex-col justify-between gap-3 group" data-repo-id="${repo.id}">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="text-sm font-semibold text-slate-900 break-all">${escapeHtml(repo.name)}</span>
+                    <span class="text-sm font-semibold text-slate-900 group-hover:text-indigo-700 transition break-all">${escapeHtml(repo.name)}</span>
                     <span class="text-[11px] font-medium px-1.5 py-0.5 rounded-full border ${badgeClass}">${badgeLabel}</span>
                   </div>
-                  ${repo.description ? `<p class="text-xs text-slate-500 mt-1 line-clamp-2">${escapeHtml(repo.description)}</p>` : ''}
+                  <p class="text-xs text-slate-500 mt-1.5 line-clamp-2">${repo.description ? escapeHtml(repo.description) : 'Без описания'}</p>
                 </div>
-                <a href="${escapeHtml(repo.html_url)}" target="_blank" rel="noopener noreferrer" title="Открыть на GitHub" data-external-link="true" class="p-1 text-slate-400 hover:text-indigo-600 rounded shrink-0">
+                <a href="${escapeHtml(repo.html_url)}" target="_blank" rel="noopener noreferrer" title="Открыть на GitHub" data-external-link="true" class="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg shrink-0 transition">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                 </a>
               </div>
-              <div class="mt-2 flex items-center justify-between text-[11px] text-slate-400">
+              <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
                 <span class="truncate">${escapeHtml(repo.owner ? repo.owner.login : '')}</span>
                 <span class="shrink-0">Обновлён: ${escapeHtml(formatDateRu(repo.updated_at))}</span>
               </div>
@@ -2006,8 +2020,10 @@
         state.selectedRepo = repo;
         renderRepoList();
 
-        el.noRepoSelectedCard.classList.add('hidden');
+        el.reposMenuView.classList.add('hidden');
         el.repoDetailPanel.classList.remove('hidden');
+        switchTab('upload');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
 
         el.activeRepoName.textContent = repo.full_name;
         el.activeRepoLink.href = repo.html_url;
@@ -3876,6 +3892,7 @@
       });
 
       el.btnLogout.addEventListener('click', logout);
+      el.btnBackToRepos.addEventListener('click', showReposMainMenu);
       el.btnRefreshRepos.addEventListener('click', loadRepositories);
       el.repoSearchInput.addEventListener('input', applyRepoFilter);
 
