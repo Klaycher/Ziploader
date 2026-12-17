@@ -2,8 +2,17 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>GitHub ZIP Менеджер</title>
+  <meta name="description" content="Управление репозиториями GitHub, загрузка ZIP-архивов и резервные копии" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="GitHub ZIP" />
+  <link id="pwaIconLink" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230f172a'/%3E%3Cpath fill='%23ffffff' fill-rule='evenodd' clip-rule='evenodd' d='M96 36c-33.1 0-60 26.9-60 60.1 0 26.5 17.2 49.1 41 57 3 .6 4.1-1.3 4.1-2.9 0-1.4-.1-5.2-.1-10.2-16.7 3.6-20.2-8.1-20.2-8.1-2.7-6.9-6.7-8.8-6.7-8.8-5.4-3.7.4-3.6.4-3.6 6 .4 9.2 6.2 9.2 6.2 5.4 9.2 14 6.5 17.5 5 .5-3.9 2.1-6.5 3.8-8-13.3-1.5-27.3-6.7-27.3-29.7 0-6.6 2.3-11.9 6.2-16.1-.6-1.5-2.7-7.6.6-15.9 0 0 5-1.6 16.5 6.2 4.8-1.3 9.9-2 15-2s10.2.7 15 2c11.5-7.8 16.5-6.2 16.5-6.2 3.3 8.3 1.2 14.4.6 15.9 3.8 4.2 6.2 9.6 6.2 16.1 0 23.1-14 28.2-27.4 29.7 2.2 1.9 4.1 5.5 4.1 11.1 0 8-.1 14.5-.1 16.5 0 1.6 1.1 3.5 4.1 2.9 23.8-7.9 41-30.5 41-57C156 62.9 129.1 36 96 36z'/%3E%3C/svg%3E" />
+  <link id="pwaAppleIconLink" rel="apple-touch-icon" href="" />
+  <link id="pwaManifestLink" rel="manifest" href="" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -50,7 +59,12 @@
         </div>
       </div>
 
-      <div id="headerAuthControls" class="hidden items-center gap-2 sm:gap-3 shrink-0">
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <button id="btnInstallPwa" type="button" title="Установить приложение на устройство" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs sm:text-sm font-medium transition">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+          <span class="hidden sm:inline">Установить</span>
+        </button>
+        <div id="headerAuthControls" class="hidden items-center gap-2 sm:gap-3 shrink-0">
         <div id="headerUserInfo" class="flex items-center gap-2 bg-slate-100 rounded-full py-1 pl-1 pr-3">
           <img id="headerUserAvatar" src="" alt="" class="w-6 h-6 rounded-full bg-slate-200 object-cover" />
           <span id="headerUserLogin" class="text-xs sm:text-sm font-medium text-slate-700 max-w-[120px] truncate"></span>
@@ -64,6 +78,7 @@
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
           <span class="hidden md:inline">Выйти</span>
         </button>
+        </div>
       </div>
     </div>
   </header>
@@ -215,6 +230,10 @@
               <div id="branchStatusStrip" class="mt-4 pt-3.5 border-t border-slate-100 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-600">
                 <span id="branchFilesCount">Файлов в корне: —</span>
                 <span id="branchBackupsCount">Резервных копий: —</span>
+                <a id="repoPagesLinkBadge" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1 text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-2 py-0.5 rounded-full font-medium transition">
+                  <span>GitHub Pages</span>
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                </a>
                 <span id="branchEmptyBadge" class="hidden text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full font-medium">Репозиторий пустой (нет коммитов)</span>
                 <span id="branchTruncatedBadge" class="hidden text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full font-medium">Дерево репозитория частично усечено GitHub API</span>
               </div>
@@ -356,7 +375,7 @@
                 </div>
 
                 <!-- Upload Progress & Result -->
-                <div id="uploadProgressBox" class="hidden rounded-xl border border-indigo-200 bg-indigo-50/70 p-4 space-y-2.5">
+                <div id="uploadProgressBox" class="hidden rounded-xl border border-indigo-200 bg-indigo-50/70 p-4 space-y-3">
                   <div class="flex items-center justify-between text-xs font-medium text-indigo-900">
                     <span id="uploadProgressLabel">Подготовка...</span>
                     <span id="uploadProgressPercent">0%</span>
@@ -364,22 +383,25 @@
                   <div class="w-full h-2 bg-indigo-100 rounded-full overflow-hidden">
                     <div id="uploadProgressBar" class="h-full bg-indigo-600 transition-all duration-200" style="width: 0%"></div>
                   </div>
+                  <ol id="uploadStepsList" class="space-y-1.5 pt-1 text-xs"></ol>
                 </div>
 
                 <div id="uploadErrorBox" class="hidden rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700"></div>
 
-                <div id="uploadSuccessBox" class="hidden rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900 space-y-2">
+                <div id="uploadSuccessBox" class="hidden rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900 space-y-2.5">
                   <div class="flex items-center gap-2 font-semibold text-emerald-800">
                     <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                     <span id="uploadSuccessTitle">Изменения успешно отправлены на GitHub!</span>
                   </div>
                   <p id="uploadSuccessDetails" class="text-xs text-emerald-800/90"></p>
-                  <div class="pt-1">
+                  <div class="flex flex-wrap items-center gap-2 pt-0.5">
                     <a id="uploadCommitLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium transition">
                       <span>Открыть коммит на GitHub</span>
                       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                     </a>
                   </div>
+                  <!-- GitHub Pages Live Deployment Tracker -->
+                  <div id="uploadPagesStatusBox" class="hidden mt-2 pt-2.5 border-t border-emerald-200/80"></div>
                 </div>
 
                 <!-- Action Button -->
@@ -403,9 +425,13 @@
                     <h3 class="text-sm font-semibold text-slate-900">Сохранённые резервные копии</h3>
                     <p class="text-xs text-slate-500">Папки из директории <code class="font-mono bg-slate-100 px-1 rounded">_backups/</code> выбранной ветки</p>
                   </div>
+                  <button id="btnDeleteAllBackups" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-medium transition">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                    <span>Удалить все бэкапы</span>
+                  </button>
                 </div>
 
-                <div id="restoreProgressBox" class="hidden rounded-xl border border-indigo-200 bg-indigo-50/70 p-4 space-y-2">
+                <div id="restoreProgressBox" class="hidden rounded-xl border border-indigo-200 bg-indigo-50/70 p-4 space-y-3">
                   <div class="flex items-center justify-between text-xs font-medium text-indigo-900">
                     <span id="restoreProgressLabel">Восстановление...</span>
                     <span id="restoreProgressPercent">0%</span>
@@ -413,22 +439,25 @@
                   <div class="w-full h-2 bg-indigo-100 rounded-full overflow-hidden">
                     <div id="restoreProgressBar" class="h-full bg-indigo-600 transition-all duration-200" style="width: 0%"></div>
                   </div>
+                  <ol id="restoreStepsList" class="space-y-1.5 pt-1 text-xs"></ol>
                 </div>
 
                 <div id="restoreErrorBox" class="hidden rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700"></div>
 
-                <div id="restoreSuccessBox" class="hidden rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900 space-y-2">
+                <div id="restoreSuccessBox" class="hidden rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900 space-y-2.5">
                   <div class="flex items-center gap-2 font-semibold text-emerald-800">
                     <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    <span>Версия успешно восстановлена!</span>
+                    <span id="restoreSuccessTitle">Версия успешно восстановлена!</span>
                   </div>
                   <p id="restoreSuccessDetails" class="text-xs text-emerald-800/90"></p>
-                  <div class="pt-1">
+                  <div class="flex flex-wrap items-center gap-2 pt-0.5">
                     <a id="restoreCommitLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium transition">
                       <span>Открыть коммит на GitHub</span>
                       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                     </a>
                   </div>
+                  <!-- GitHub Pages Live Deployment Tracker -->
+                  <div id="restorePagesStatusBox" class="hidden mt-2 pt-2.5 border-t border-emerald-200/80"></div>
                 </div>
 
                 <div id="backupsListContainer" class="space-y-3">
@@ -572,6 +601,70 @@
     </div>
   </div>
 
+  <!-- Modal: Confirm Delete Backup -->
+  <div id="modalConfirmDeleteBackup" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="deleteBackupModalTitle" class="text-base font-semibold text-slate-900">Удаление резервной копии</h3>
+        <button id="btnCloseDeleteBackup" type="button" class="p-1 text-slate-400 hover:text-slate-600 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+        <div id="confirmDeleteBackupDetails" class="text-sm text-slate-700 space-y-2"></div>
+        <div>
+          <label for="deleteBackupCommitMsgInput" class="block text-xs font-medium text-slate-700 mb-1">Текст коммита</label>
+          <input id="deleteBackupCommitMsgInput" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button id="btnCancelDeleteBackup" type="button" class="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-sm font-medium text-slate-700 transition">Отмена</button>
+          <button id="btnExecuteDeleteBackup" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium transition shadow-sm">Удалить</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Install on Android / PWA -->
+  <div id="modalInstallPwa" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+          </div>
+          <h3 class="text-base font-semibold text-slate-900">Установка на Android</h3>
+        </div>
+        <button id="btnCloseInstallModal" type="button" class="p-1 text-slate-400 hover:text-slate-600 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-6 space-y-4 text-sm text-slate-700">
+        <div id="pwaNativePromptBox" class="hidden p-4 rounded-xl bg-indigo-50 border border-indigo-200 space-y-3">
+          <p class="text-xs text-indigo-900 font-medium">Браузер поддерживает быструю установку этого приложения на главный экран.</p>
+          <button id="btnTriggerNativeInstall" type="button" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition shadow-sm">
+            Установить приложение сейчас
+          </button>
+        </div>
+
+        <div id="pwaManualGuideBox" class="space-y-3">
+          <p class="text-xs text-slate-600">Чтобы установить <strong>GitHub ZIP Менеджер</strong> как приложение на Android через Chrome или Edge:</p>
+          <ol class="list-decimal pl-5 space-y-2 text-xs text-slate-700">
+            <li>Откройте этот HTML-файл в <strong>Chrome на Android</strong> по HTTPS-ссылке (например, разместите его на GitHub Pages или другом хостинге).</li>
+            <li>Нажмите на меню браузера <strong>⋮</strong> (три точки в правом верхнем углу).</li>
+            <li>Выберите пункт <strong>«Добавить на главный экран»</strong> → <strong>«Установить»</strong>.</li>
+          </ol>
+          <div id="pwaProtocolNotice" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
+            Сейчас страница открыта не по HTTPS. Для установки полноценного приложения без адресной строки (PWA) разместите этот файл на HTTPS-адресе (например, через GitHub Pages).
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end pt-2 border-t border-slate-100">
+          <button id="btnDismissInstallModal" type="button" class="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-sm font-medium text-slate-700 transition">Понятно</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Container -->
   <div id="toastContainer" class="fixed bottom-4 right-4 z-50 space-y-2 pointer-events-none"></div>
 
@@ -609,7 +702,11 @@
         // Modal transient state
         newlyCreatedRepo: null,
         pendingRestoreBackup: null,
+        pendingDeleteTarget: null, // { mode: 'single', backup } | { mode: 'all' }
         isBusy: false,
+        pagesInfo: null,
+        pagesPollToken: 0,
+        pagesPollTimer: null,
       };
 
       // DOM References
@@ -650,6 +747,7 @@
         iconRefreshBranch: document.getElementById('iconRefreshBranch'),
         branchFilesCount: document.getElementById('branchFilesCount'),
         branchBackupsCount: document.getElementById('branchBackupsCount'),
+        repoPagesLinkBadge: document.getElementById('repoPagesLinkBadge'),
         branchEmptyBadge: document.getElementById('branchEmptyBadge'),
         branchTruncatedBadge: document.getElementById('branchTruncatedBadge'),
         branchErrorBox: document.getElementById('branchErrorBox'),
@@ -686,22 +784,36 @@
         uploadProgressLabel: document.getElementById('uploadProgressLabel'),
         uploadProgressPercent: document.getElementById('uploadProgressPercent'),
         uploadProgressBar: document.getElementById('uploadProgressBar'),
+        uploadStepsList: document.getElementById('uploadStepsList'),
         uploadErrorBox: document.getElementById('uploadErrorBox'),
         uploadSuccessBox: document.getElementById('uploadSuccessBox'),
         uploadSuccessTitle: document.getElementById('uploadSuccessTitle'),
         uploadSuccessDetails: document.getElementById('uploadSuccessDetails'),
         uploadCommitLink: document.getElementById('uploadCommitLink'),
+        uploadPagesStatusBox: document.getElementById('uploadPagesStatusBox'),
         btnPrepareUpload: document.getElementById('btnPrepareUpload'),
 
         restoreProgressBox: document.getElementById('restoreProgressBox'),
         restoreProgressLabel: document.getElementById('restoreProgressLabel'),
         restoreProgressPercent: document.getElementById('restoreProgressPercent'),
         restoreProgressBar: document.getElementById('restoreProgressBar'),
+        restoreStepsList: document.getElementById('restoreStepsList'),
         restoreErrorBox: document.getElementById('restoreErrorBox'),
         restoreSuccessBox: document.getElementById('restoreSuccessBox'),
+        restoreSuccessTitle: document.getElementById('restoreSuccessTitle'),
         restoreSuccessDetails: document.getElementById('restoreSuccessDetails'),
         restoreCommitLink: document.getElementById('restoreCommitLink'),
+        restorePagesStatusBox: document.getElementById('restorePagesStatusBox'),
+        btnDeleteAllBackups: document.getElementById('btnDeleteAllBackups'),
         backupsListContainer: document.getElementById('backupsListContainer'),
+
+        modalConfirmDeleteBackup: document.getElementById('modalConfirmDeleteBackup'),
+        deleteBackupModalTitle: document.getElementById('deleteBackupModalTitle'),
+        btnCloseDeleteBackup: document.getElementById('btnCloseDeleteBackup'),
+        confirmDeleteBackupDetails: document.getElementById('confirmDeleteBackupDetails'),
+        deleteBackupCommitMsgInput: document.getElementById('deleteBackupCommitMsgInput'),
+        btnCancelDeleteBackup: document.getElementById('btnCancelDeleteBackup'),
+        btnExecuteDeleteBackup: document.getElementById('btnExecuteDeleteBackup'),
 
         modalCreateRepo: document.getElementById('modalCreateRepo'),
         btnCloseCreateModal: document.getElementById('btnCloseCreateModal'),
@@ -732,6 +844,16 @@
         restoreCommitMsgInput: document.getElementById('restoreCommitMsgInput'),
         btnCancelConfirmRestore: document.getElementById('btnCancelConfirmRestore'),
         btnExecuteRestore: document.getElementById('btnExecuteRestore'),
+
+        btnInstallPwa: document.getElementById('btnInstallPwa'),
+        modalInstallPwa: document.getElementById('modalInstallPwa'),
+        btnCloseInstallModal: document.getElementById('btnCloseInstallModal'),
+        btnDismissInstallModal: document.getElementById('btnDismissInstallModal'),
+        pwaNativePromptBox: document.getElementById('pwaNativePromptBox'),
+        btnTriggerNativeInstall: document.getElementById('btnTriggerNativeInstall'),
+        pwaProtocolNotice: document.getElementById('pwaProtocolNotice'),
+        pwaAppleIconLink: document.getElementById('pwaAppleIconLink'),
+        pwaManifestLink: document.getElementById('pwaManifestLink'),
 
         toastContainer: document.getElementById('toastContainer'),
       };
@@ -961,7 +1083,252 @@
         el.headerUserAvatar.alt = state.user.login || 'Аватар';
       }
 
+      function stopPagesPolling() {
+        state.pagesPollToken++;
+        if (state.pagesPollTimer) {
+          clearTimeout(state.pagesPollTimer);
+          state.pagesPollTimer = null;
+        }
+      }
+
+      function renderStepTimeline(containerEl, steps) {
+        if (!containerEl) return;
+        containerEl.innerHTML = steps.map((step) => {
+          let icon = '';
+          let textClass = 'text-slate-500';
+          if (step.status === 'done') {
+            textClass = 'text-emerald-800 font-medium';
+            icon = '<svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>';
+          } else if (step.status === 'active') {
+            textClass = 'text-indigo-900 font-semibold';
+            icon = '<svg class="w-4 h-4 text-indigo-600 animate-spin shrink-0" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle><path class="opacity-80" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path></svg>';
+          } else if (step.status === 'error') {
+            textClass = 'text-rose-700 font-semibold';
+            icon = '<svg class="w-4 h-4 text-rose-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>';
+          } else {
+            icon = '<span class="w-4 h-4 rounded-full border-2 border-indigo-200 inline-block shrink-0"></span>';
+          }
+          const detailHtml = step.detail ? `<span class="text-slate-500 font-normal ml-1.5">${escapeHtml(step.detail)}</span>` : '';
+          return `<li class="flex items-center gap-2 ${textClass}">${icon}<span>${escapeHtml(step.label)}${detailHtml}</span></li>`;
+        }).join('');
+      }
+
+      async function fetchRepoPagesInfo(owner, repoName) {
+        try {
+          const pages = await ghRequest(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/pages`, {}, 'pages');
+          return pages;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function renderPagesStatusCard(containerEl, info) {
+        if (!containerEl) return;
+        containerEl.classList.remove('hidden');
+
+        if (info.state === 'checking' || info.state === 'building') {
+          containerEl.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-2 text-indigo-800 font-medium">
+                <svg class="w-4 h-4 text-indigo-600 animate-spin shrink-0" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle><path class="opacity-80" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path></svg>
+                <span>${escapeHtml(info.message)}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                ${info.elapsedText ? `<span class="text-slate-500 font-mono">${escapeHtml(info.elapsedText)}</span>` : ''}
+                <button type="button" data-stop-pages-poll="true" class="px-2 py-0.5 rounded border border-slate-300 bg-white hover:bg-slate-50 text-slate-600 transition">Остановить</button>
+              </div>
+            </div>
+          `;
+        } else if (info.state === 'updated') {
+          containerEl.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-white/90 rounded-xl p-3 border border-emerald-300">
+              <div class="space-y-0.5">
+                <div class="flex items-center gap-1.5 text-xs font-semibold text-emerald-800">
+                  <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                  <span>Сайт GitHub Pages обновился!</span>
+                </div>
+                <p class="text-xs text-slate-600">${escapeHtml(info.message)}</p>
+              </div>
+              ${info.url ? `
+                <a href="${escapeHtml(info.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium transition shrink-0">
+                  <span>Открыть сайт</span>
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                </a>
+              ` : ''}
+            </div>
+          `;
+        } else if (info.state === 'error') {
+          containerEl.innerHTML = `
+            <div class="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg p-2.5">
+              <strong>Ошибка сборки GitHub Pages:</strong> ${escapeHtml(info.message)}
+            </div>
+          `;
+        } else {
+          containerEl.innerHTML = `
+            <div class="text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2">
+              <span>${escapeHtml(info.message)}</span>
+              ${info.url ? `<a href="${escapeHtml(info.url)}" target="_blank" rel="noopener noreferrer" class="text-indigo-600 hover:text-indigo-800 font-medium underline">Открыть сайт</a>` : ''}
+            </div>
+          `;
+        }
+      }
+
+      async function trackGitHubPagesUpdate(owner, repoName, branch, commitSha, targetBoxEl) {
+        stopPagesPolling();
+        const myToken = state.pagesPollToken;
+        const startedAt = Date.now();
+
+        renderPagesStatusCard(targetBoxEl, {
+          state: 'checking',
+          message: 'Проверяем настройки GitHub Pages...',
+        });
+
+        const pagesInfo = await fetchRepoPagesInfo(owner, repoName);
+        if (myToken !== state.pagesPollToken) return;
+
+        if (!pagesInfo) {
+          renderPagesStatusCard(targetBoxEl, {
+            state: 'info',
+            message: 'GitHub Pages не включён для этого репозитория (или недоступен по текущему токену).',
+          });
+          return;
+        }
+
+        const pagesUrl = pagesInfo.html_url || '';
+        const sourceBranch = pagesInfo.source && pagesInfo.source.branch ? pagesInfo.source.branch : null;
+        if (pagesInfo.build_type !== 'workflow' && sourceBranch && sourceBranch !== branch) {
+          renderPagesStatusCard(targetBoxEl, {
+            state: 'info',
+            message: `GitHub Pages настроен на ветку «${sourceBranch}», а коммит отправлен в «${branch}» — автосборка сайта не запускалась.`,
+            url: pagesUrl,
+          });
+          return;
+        }
+
+        const maxDurationMs = 5 * 60 * 1000;
+        const pollIntervalMs = 4000;
+
+        async function pollOnce() {
+          if (myToken !== state.pagesPollToken) return;
+          const elapsedSec = Math.max(1, Math.round((Date.now() - startedAt) / 1000));
+          const elapsedText = `${elapsedSec} сек.`;
+
+          if (Date.now() - startedAt > maxDurationMs) {
+            renderPagesStatusCard(targetBoxEl, {
+              state: 'info',
+              message: 'Ожидание обновления GitHub Pages превысило 5 минут. Проверьте статус публикации на сайте или во вкладке Actions.',
+              url: pagesUrl,
+            });
+            return;
+          }
+
+          let phaseMsg = 'Ожидаем запуск сборки GitHub Pages...';
+
+          try {
+            // 1. Check Deployments for this exact commit SHA (works for both legacy and Actions workflows)
+            const deployments = await ghRequest(
+              `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/deployments?sha=${encodeURIComponent(commitSha)}&per_page=5`,
+              {},
+              'pages'
+            );
+
+            if (myToken !== state.pagesPollToken) return;
+
+            const pagesDep = Array.isArray(deployments)
+              ? deployments.find((d) => String(d.environment || '').toLowerCase().includes('pages')) || deployments[0]
+              : null;
+
+            if (pagesDep) {
+              const statuses = await ghRequest(
+                `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/deployments/${pagesDep.id}/statuses?per_page=5`,
+                {},
+                'pages'
+              );
+              if (myToken !== state.pagesPollToken) return;
+
+              const latestStatus = Array.isArray(statuses) && statuses.length > 0 ? statuses[0] : null;
+              if (latestStatus) {
+                const st = latestStatus.state;
+                const liveUrl = latestStatus.environment_url || pagesUrl;
+                if (st === 'success') {
+                  const timeStr = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                  renderPagesStatusCard(targetBoxEl, {
+                    state: 'updated',
+                    message: `Публикация коммита ${commitSha.slice(0, 7)} завершена в ${timeStr} (за ${elapsedSec} сек.).`,
+                    url: liveUrl,
+                  });
+                  showToast('Сайт GitHub Pages обновился!', 'success');
+                  return;
+                }
+                if (st === 'failure' || st === 'error') {
+                  renderPagesStatusCard(targetBoxEl, {
+                    state: 'error',
+                    message: latestStatus.description || 'Сборка или публикация GitHub Pages завершилась с ошибкой.',
+                  });
+                  return;
+                }
+                if (st === 'in_progress') {
+                  phaseMsg = 'Идёт сборка и публикация GitHub Pages...';
+                } else if (st === 'queued' || st === 'pending') {
+                  phaseMsg = 'GitHub Pages в очереди на сборку...';
+                }
+              }
+            }
+
+            // 2. Fallback: Check legacy Pages Builds API
+            try {
+              const latestBuild = await ghRequest(
+                `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/pages/builds/latest`,
+                {},
+                'pages'
+              );
+              if (myToken !== state.pagesPollToken) return;
+
+              if (latestBuild && latestBuild.commit === commitSha) {
+                if (latestBuild.status === 'built') {
+                  const timeStr = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                  renderPagesStatusCard(targetBoxEl, {
+                    state: 'updated',
+                    message: `Публикация коммита ${commitSha.slice(0, 7)} завершена в ${timeStr} (за ${elapsedSec} сек.).`,
+                    url: pagesUrl,
+                  });
+                  showToast('Сайт GitHub Pages обновился!', 'success');
+                  return;
+                }
+                if (latestBuild.status === 'errored') {
+                  renderPagesStatusCard(targetBoxEl, {
+                    state: 'error',
+                    message: (latestBuild.error && latestBuild.error.message) || 'Ошибка сборки GitHub Pages.',
+                  });
+                  return;
+                }
+                if (latestBuild.status === 'building') {
+                  phaseMsg = 'Идёт сборка GitHub Pages...';
+                } else if (latestBuild.status === 'queued') {
+                  phaseMsg = 'Сборка GitHub Pages в очереди...';
+                }
+              }
+            } catch (_) {
+              // pages/builds/latest may 404 on workflow-based Pages; ignore
+            }
+          } catch (_) {
+            phaseMsg = 'Ожидаем ответ от GitHub Pages...';
+          }
+
+          renderPagesStatusCard(targetBoxEl, {
+            state: 'building',
+            message: phaseMsg,
+            elapsedText,
+          });
+
+          state.pagesPollTimer = setTimeout(pollOnce, pollIntervalMs);
+        }
+
+        pollOnce();
+      }
+
       function logout() {
+        stopPagesPolling();
         safeStorageRemove(STORAGE_KEY);
         state.token = '';
         state.user = null;
@@ -1084,11 +1451,23 @@
           el.activeRepoVisibility.className = 'text-xs font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
         }
 
-        // Reset messages
+        // Reset messages & stop any previous Pages polling
+        stopPagesPolling();
         hideUploadAlerts();
         hideRestoreAlerts();
+        state.pagesInfo = null;
+        el.repoPagesLinkBadge.classList.add('hidden');
 
-        await loadBranchesAndTree();
+        // Load branches + tree, and check if GitHub Pages is active for badge
+        const [_, pagesInfo] = await Promise.all([
+          loadBranchesAndTree(),
+          fetchRepoPagesInfo(repo.owner.login, repo.name),
+        ]);
+        if (state.selectedRepo && state.selectedRepo.id === repo.id && pagesInfo && pagesInfo.html_url) {
+          state.pagesInfo = pagesInfo;
+          el.repoPagesLinkBadge.href = pagesInfo.html_url;
+          el.repoPagesLinkBadge.classList.remove('hidden');
+        }
       }
 
       async function loadBranchesAndTree(preferredBranch = null) {
@@ -1567,6 +1946,8 @@
         el.uploadProgressBox.classList.add('hidden');
         el.uploadErrorBox.classList.add('hidden');
         el.uploadSuccessBox.classList.add('hidden');
+        el.uploadPagesStatusBox.classList.add('hidden');
+        el.uploadStepsList.innerHTML = '';
       }
 
       function setUploadProgress(percent, label) {
@@ -1580,6 +1961,7 @@
         el.modalConfirmUpload.classList.add('hidden');
         if (!state.selectedRepo || state.zipPreparedFiles.length === 0) return;
 
+        stopPagesPolling();
         state.isBusy = true;
         el.btnPrepareUpload.disabled = true;
         hideUploadAlerts();
@@ -1590,9 +1972,23 @@
         const commitMsg = el.commitMessageInput.value.trim() || 'Update from ZIP';
         const mode = getUpdateMode();
 
+        const steps = [
+          { label: 'Получение состояния ветки', status: 'pending', detail: '' },
+          { label: 'Загрузка файлов (blob) на GitHub', status: 'pending', detail: '' },
+          { label: 'Создание дерева файлов и бэкапа', status: 'pending', detail: '' },
+          { label: 'Создание коммита и обновление ветки', status: 'pending', detail: '' },
+        ];
+        const updateSteps = (idx, status, detail = '') => {
+          steps[idx].status = status;
+          if (detail !== undefined) steps[idx].detail = detail;
+          renderStepTimeline(el.uploadStepsList, steps);
+        };
+        renderStepTimeline(el.uploadStepsList, steps);
+
         try {
           // Handle completely empty repo (0 commits)
           if (state.isEmptyRepo) {
+            updateSteps(0, 'active', 'инициализация пустого репозитория');
             setUploadProgress(10, 'Инициализация пустого репозитория...');
             const firstFile = state.zipPreparedFiles[0];
             const firstBase64 = await firstFile.entry.async('base64');
@@ -1613,10 +2009,12 @@
             if (state.zipPreparedFiles.length === 1) {
               const sha = initResp.commit.sha;
               const htmlUrl = initResp.commit.html_url || `${state.selectedRepo.html_url}/commit/${sha}`;
-              setUploadProgress(100, 'Готово!');
+              steps.forEach((_, i) => updateSteps(i, 'done'));
+              setUploadProgress(100, 'Коммит успешно создан!');
               showUploadSuccess(sha, htmlUrl, 'Файл загружен в новый репозиторий.');
-              await loadBranchesAndTree(branch);
               clearZipSelection();
+              await loadBranchesAndTree(branch);
+              trackGitHubPagesUpdate(owner, repoName, branch, sha, el.uploadPagesStatusBox);
               return;
             }
 
@@ -1627,11 +2025,13 @@
           }
 
           // 1. Refresh latest ref & tree to avoid stale commits
+          updateSteps(0, 'active', branch);
           setUploadProgress(5, 'Получение актуального состояния ветки...');
           const refData = await ghRequest(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/git/ref/heads/${encodeGitHubPath(branch)}`, {}, 'branch');
           const parentCommitSha = refData.object.sha;
           const commitData = await ghRequest(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/git/commits/${parentCommitSha}`, {}, 'branch');
           const treeData = await ghRequest(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/git/trees/${commitData.tree.sha}?recursive=1`, {}, 'branch');
+          updateSteps(0, 'done', `${branch} (${parentCommitSha.slice(0, 7)})`);
 
           const liveBlobs = (treeData.tree || [])
             .filter((item) => item.type === 'blob')
@@ -1648,6 +2048,7 @@
           // 2. Upload new/updated ZIP files as blobs (base64 supports both text & binary)
           const totalFiles = state.zipPreparedFiles.length;
           let uploadedCount = 0;
+          updateSteps(1, 'active', `0 / ${totalFiles}`);
           setUploadProgress(10, `Загрузка файлов: 0 / ${totalFiles}...`);
 
           const uploadedBlobs = await runWithConcurrency(state.zipPreparedFiles, 5, async (fileObj) => {
@@ -1664,7 +2065,8 @@
               'upload'
             );
             uploadedCount++;
-            const pct = 10 + (uploadedCount / totalFiles) * 70;
+            const pct = 10 + (uploadedCount / totalFiles) * 68;
+            updateSteps(1, 'active', `${uploadedCount} / ${totalFiles}`);
             setUploadProgress(pct, `Загрузка файлов: ${uploadedCount} / ${totalFiles}...`);
             return {
               path: fileObj.path,
@@ -1673,9 +2075,11 @@
               sha: blobResp.sha,
             };
           });
+          updateSteps(1, 'done', `${totalFiles} файл.`);
 
           // 3. Assemble full tree in a single commit
-          setUploadProgress(84, 'Формирование дерева файлов и резервной копии...');
+          updateSteps(2, 'active', 'сборка дерева');
+          setUploadProgress(82, 'Формирование дерева файлов и резервной копии...');
           const treeMap = new Map();
 
           // Always preserve existing _backups/
@@ -1723,7 +2127,7 @@
           const newTreeEntries = Array.from(treeMap.values());
 
           // 4. Create tree
-          setUploadProgress(89, 'Создание дерева на GitHub...');
+          setUploadProgress(88, 'Отправка дерева на GitHub...');
           const newTree = await ghRequest(
             `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/git/trees`,
             {
@@ -1732,8 +2136,10 @@
             },
             'upload'
           );
+          updateSteps(2, 'done', createdBackupFolder ? `бэкап: ${createdBackupFolder}` : 'готово');
 
-          // 5. Create commit
+          // 5. Create commit & update ref
+          updateSteps(3, 'active', 'создание коммита');
           setUploadProgress(94, 'Создание коммита...');
           const newCommit = await ghRequest(
             `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/git/commits`,
@@ -1748,8 +2154,8 @@
             'upload'
           );
 
-          // 6. Update branch ref
-          setUploadProgress(98, 'Обновление ветки...');
+          updateSteps(3, 'active', `обновление ветки ${branch}`);
+          setUploadProgress(98, 'Обновление ссылки ветки...');
           await ghRequest(
             `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/git/refs/heads/${encodeGitHubPath(branch)}`,
             {
@@ -1758,8 +2164,9 @@
             },
             'upload'
           );
+          updateSteps(3, 'done', `коммит ${newCommit.sha.slice(0, 7)}`);
 
-          setUploadProgress(100, 'Готово!');
+          setUploadProgress(100, 'Коммит успешно загружен на GitHub!');
           const commitUrl = `${state.selectedRepo.html_url}/commit/${newCommit.sha}`;
           const details = createdBackupFolder
             ? `Загружено файлов: ${totalFiles}. Резервная копия сохранена в ${BACKUPS_DIR}/${createdBackupFolder}/ (SHA коммита: ${newCommit.sha.slice(0, 7)}).`
@@ -1768,8 +2175,10 @@
           showUploadSuccess(newCommit.sha, commitUrl, details);
           clearZipSelection();
           await loadBranchesAndTree(branch);
+          trackGitHubPagesUpdate(owner, repoName, branch, newCommit.sha, el.uploadPagesStatusBox);
         } catch (err) {
-          el.uploadProgressBox.classList.add('hidden');
+          const activeIdx = steps.findIndex((st) => st.status === 'active');
+          if (activeIdx >= 0) updateSteps(activeIdx, 'error', 'ошибка');
           el.uploadErrorBox.textContent = err.message || 'Произошла ошибка при отправке файлов на GitHub.';
           el.uploadErrorBox.classList.remove('hidden');
         } finally {
@@ -1779,7 +2188,6 @@
       }
 
       function showUploadSuccess(sha, url, detailsText) {
-        el.uploadProgressBox.classList.add('hidden');
         el.uploadSuccessDetails.textContent = detailsText;
         el.uploadCommitLink.href = url;
         el.uploadSuccessBox.classList.remove('hidden');
@@ -1788,6 +2196,7 @@
 
       // --- Backups List & Restore ---
       function renderBackupsList() {
+        el.btnDeleteAllBackups.classList.toggle('hidden', state.backups.length < 2);
         if (state.backups.length === 0) {
           el.backupsListContainer.innerHTML = `
             <div class="rounded-2xl border border-dashed border-slate-200 p-8 text-center">
@@ -1826,12 +2235,15 @@
                     <span>Файлов: ${b.files.length}</span>
                   </div>
                 </div>
-                <div class="flex items-center gap-2 shrink-0">
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
                   <button type="button" data-toggle-backup="${idx}" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700 transition">
                     Файлы
                   </button>
                   <button type="button" data-restore-backup="${idx}" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-medium transition shadow-sm">
                     Восстановить эту версию
+                  </button>
+                  <button type="button" data-delete-backup="${idx}" title="Удалить эту резервную копию" class="px-2.5 py-1.5 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-medium transition">
+                    Удалить
                   </button>
                 </div>
               </div>
@@ -1847,6 +2259,8 @@
         el.restoreProgressBox.classList.add('hidden');
         el.restoreErrorBox.classList.add('hidden');
         el.restoreSuccessBox.classList.add('hidden');
+        el.restorePagesStatusBox.classList.add('hidden');
+        el.restoreStepsList.innerHTML = '';
       }
 
       function setRestoreProgress(percent, label) {
@@ -1876,6 +2290,7 @@
         el.modalConfirmRestore.classList.add('hidden');
         if (!backupObj || !state.selectedRepo) return;
 
+        stopPagesPolling();
         state.isBusy = true;
         hideRestoreAlerts();
 
@@ -1886,12 +2301,26 @@
         const saveCurrentFirst = el.chkBackupBeforeRestore.checked;
         const preBackupVersion = el.restoreBackupVersionInput.value;
 
+        const steps = [
+          { label: 'Получение дерева ветки', status: 'pending', detail: '' },
+          { label: 'Сборка дерева отката (переиспользование SHA)', status: 'pending', detail: '' },
+          { label: 'Создание коммита и обновление ветки', status: 'pending', detail: '' },
+        ];
+        const updateSteps = (idx, status, detail = '') => {
+          steps[idx].status = status;
+          if (detail !== undefined) steps[idx].detail = detail;
+          renderStepTimeline(el.restoreStepsList, steps);
+        };
+        renderStepTimeline(el.restoreStepsList, steps);
+
         try {
+          updateSteps(0, 'active', branch);
           setRestoreProgress(15, 'Получение актуального дерева ветки...');
           const refData = await ghRequest(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/git/ref/heads/${encodeGitHubPath(branch)}`, {}, 'branch');
           const parentCommitSha = refData.object.sha;
           const commitData = await ghRequest(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/git/commits/${parentCommitSha}`, {}, 'branch');
           const treeData = await ghRequest(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/git/trees/${commitData.tree.sha}?recursive=1`, {}, 'branch');
+          updateSteps(0, 'done', `${branch} (${parentCommitSha.slice(0, 7)})`);
 
           const liveBlobs = (treeData.tree || [])
             .filter((item) => item.type === 'blob')
@@ -1912,6 +2341,7 @@
             throw new Error('Выбранная резервная копия больше не найдена в ветке.');
           }
 
+          updateSteps(1, 'active', `${targetBackupFiles.length} файл.`);
           setRestoreProgress(45, 'Сборка дерева с переиспользованием SHA-хешей...');
           const treeMap = new Map();
 
@@ -1952,7 +2382,7 @@
             });
           }
 
-          setRestoreProgress(70, 'Создание дерева на GitHub...');
+          setRestoreProgress(70, 'Отправка дерева на GitHub...');
           const newTree = await ghRequest(
             `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/git/trees`,
             {
@@ -1961,7 +2391,9 @@
             },
             'restore'
           );
+          updateSteps(1, 'done', preBackupFolder ? `бэкап: ${preBackupFolder}` : `${targetBackupFiles.length} файл.`);
 
+          updateSteps(2, 'active', 'создание коммита');
           setRestoreProgress(85, 'Создание коммита отката...');
           const newCommit = await ghRequest(
             `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/git/commits`,
@@ -1976,6 +2408,7 @@
             'restore'
           );
 
+          updateSteps(2, 'active', `обновление ветки ${branch}`);
           setRestoreProgress(95, 'Обновление ветки...');
           await ghRequest(
             `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/git/refs/heads/${encodeGitHubPath(branch)}`,
@@ -1985,10 +2418,11 @@
             },
             'restore'
           );
+          updateSteps(2, 'done', `коммит ${newCommit.sha.slice(0, 7)}`);
 
-          setRestoreProgress(100, 'Готово!');
-          el.restoreProgressBox.classList.add('hidden');
+          setRestoreProgress(100, 'Откат выполнен!');
           const commitUrl = `${state.selectedRepo.html_url}/commit/${newCommit.sha}`;
+          el.restoreSuccessTitle.textContent = 'Версия успешно восстановлена!';
           el.restoreCommitLink.href = commitUrl;
           el.restoreSuccessDetails.textContent = preBackupFolder
             ? `Восстановлено файлов: ${targetBackupFiles.length}. Предыдущее состояние сохранено в ${BACKUPS_DIR}/${preBackupFolder}/ (коммит ${newCommit.sha.slice(0, 7)}).`
@@ -1997,13 +2431,162 @@
 
           showToast('Резервная копия успешно восстановлена!', 'success');
           await loadBranchesAndTree(branch);
+          trackGitHubPagesUpdate(owner, repoName, branch, newCommit.sha, el.restorePagesStatusBox);
         } catch (err) {
-          el.restoreProgressBox.classList.add('hidden');
+          const activeIdx = steps.findIndex((st) => st.status === 'active');
+          if (activeIdx >= 0) updateSteps(activeIdx, 'error', 'ошибка');
           el.restoreErrorBox.textContent = err.message || 'Не удалось выполнить восстановление из резервной копии.';
           el.restoreErrorBox.classList.remove('hidden');
         } finally {
           state.isBusy = false;
           state.pendingRestoreBackup = null;
+        }
+      }
+
+      // --- Delete Backup(s) ---
+      function openDeleteBackupModal(target) {
+        state.pendingDeleteTarget = target;
+        if (target.mode === 'all') {
+          const totalFiles = state.backups.reduce((sum, b) => sum + b.files.length, 0);
+          el.deleteBackupModalTitle.textContent = 'Удалить все резервные копии';
+          el.confirmDeleteBackupDetails.innerHTML = `
+            <p>Вы собираетесь удалить <strong>все резервные копии (${state.backups.length})</strong> из папки <code class="font-mono text-slate-900">${BACKUPS_DIR}/</code> (${totalFiles} файл.) в ветке <strong class="font-mono">${escapeHtml(state.selectedBranch)}</strong>.</p>
+            <p class="text-xs text-slate-500">Основные файлы репозитория останутся нетронутыми. Удаление выполнится одним коммитом.</p>
+          `;
+          el.deleteBackupCommitMsgInput.value = 'Delete all backups';
+        } else {
+          const b = target.backup;
+          el.deleteBackupModalTitle.textContent = 'Удаление резервной копии';
+          el.confirmDeleteBackupDetails.innerHTML = `
+            <p>Удалить резервную копию <strong class="font-mono text-slate-900">${BACKUPS_DIR}/${escapeHtml(b.folderName)}/</strong> (${b.files.length} файл.) из ветки <strong class="font-mono">${escapeHtml(state.selectedBranch)}</strong>?</p>
+            <p class="text-xs text-slate-500">Основные файлы репозитория и остальные бэкапы не будут затронуты. Действие выполнится одним коммитом.</p>
+          `;
+          el.deleteBackupCommitMsgInput.value = `Delete backup ${b.folderName}`;
+        }
+        el.modalConfirmDeleteBackup.classList.remove('hidden');
+      }
+
+      async function executeDeleteBackup() {
+        const target = state.pendingDeleteTarget;
+        el.modalConfirmDeleteBackup.classList.add('hidden');
+        if (!target || !state.selectedRepo) return;
+
+        stopPagesPolling();
+        state.isBusy = true;
+        hideRestoreAlerts();
+
+        const owner = state.selectedRepo.owner.login;
+        const repoName = state.selectedRepo.name;
+        const branch = state.selectedBranch;
+        const defaultMsg = target.mode === 'all'
+          ? 'Delete all backups'
+          : `Delete backup ${target.backup.folderName}`;
+        const commitMsg = el.deleteBackupCommitMsgInput.value.trim() || defaultMsg;
+
+        const steps = [
+          { label: 'Получение дерева ветки', status: 'pending', detail: '' },
+          { label: 'Формирование дерева без удаляемого бэкапа', status: 'pending', detail: '' },
+          { label: 'Создание коммита и обновление ветки', status: 'pending', detail: '' },
+        ];
+        const updateSteps = (idx, status, detail = '') => {
+          steps[idx].status = status;
+          if (detail !== undefined) steps[idx].detail = detail;
+          renderStepTimeline(el.restoreStepsList, steps);
+        };
+        renderStepTimeline(el.restoreStepsList, steps);
+
+        try {
+          updateSteps(0, 'active', branch);
+          setRestoreProgress(20, 'Получение актуального дерева ветки...');
+          const refData = await ghRequest(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/git/ref/heads/${encodeGitHubPath(branch)}`, {}, 'branch');
+          const parentCommitSha = refData.object.sha;
+          const commitData = await ghRequest(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/git/commits/${parentCommitSha}`, {}, 'branch');
+          const treeData = await ghRequest(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/git/trees/${commitData.tree.sha}?recursive=1`, {}, 'branch');
+          updateSteps(0, 'done', `${branch} (${parentCommitSha.slice(0, 7)})`);
+
+          const liveBlobs = (treeData.tree || [])
+            .filter((item) => item.type === 'blob')
+            .map((item) => ({
+              path: item.path,
+              mode: item.mode || '100644',
+              type: 'blob',
+              sha: item.sha,
+            }));
+
+          const removePrefix = target.mode === 'all'
+            ? `${BACKUPS_DIR}/`
+            : `${BACKUPS_DIR}/${target.backup.folderName}/`;
+
+          const remaining = liveBlobs.filter((b) => !b.path.startsWith(removePrefix));
+          const removedCount = liveBlobs.length - remaining.length;
+
+          if (removedCount === 0) {
+            throw new Error('Указанная резервная копия уже отсутствует в ветке.');
+          }
+          if (remaining.length === 0) {
+            throw new Error('Нельзя удалить последние файлы репозитория — дерево коммита не может быть пустым.');
+          }
+
+          updateSteps(1, 'active', `удаляется файлов: ${removedCount}`);
+          setRestoreProgress(55, 'Отправка обновлённого дерева на GitHub...');
+          const newTree = await ghRequest(
+            `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/git/trees`,
+            {
+              method: 'POST',
+              body: { tree: remaining },
+            },
+            'delete_backup'
+          );
+          updateSteps(1, 'done', `удалено ${removedCount} файл.`);
+
+          updateSteps(2, 'active', 'создание коммита');
+          setRestoreProgress(80, 'Создание коммита удаления...');
+          const newCommit = await ghRequest(
+            `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/git/commits`,
+            {
+              method: 'POST',
+              body: {
+                message: commitMsg,
+                tree: newTree.sha,
+                parents: [parentCommitSha],
+              },
+            },
+            'delete_backup'
+          );
+
+          updateSteps(2, 'active', `обновление ветки ${branch}`);
+          setRestoreProgress(95, 'Обновление ветки...');
+          await ghRequest(
+            `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/git/refs/heads/${encodeGitHubPath(branch)}`,
+            {
+              method: 'PATCH',
+              body: { sha: newCommit.sha },
+            },
+            'delete_backup'
+          );
+          updateSteps(2, 'done', `коммит ${newCommit.sha.slice(0, 7)}`);
+
+          setRestoreProgress(100, 'Удаление выполнено!');
+          const commitUrl = `${state.selectedRepo.html_url}/commit/${newCommit.sha}`;
+          el.restoreSuccessTitle.textContent = target.mode === 'all'
+            ? 'Все резервные копии удалены!'
+            : 'Резервная копия удалена!';
+          el.restoreCommitLink.href = commitUrl;
+          el.restoreSuccessDetails.textContent = target.mode === 'all'
+            ? `Удалена папка ${BACKUPS_DIR}/ (${removedCount} файл., коммит ${newCommit.sha.slice(0, 7)}).`
+            : `Удалена папка ${BACKUPS_DIR}/${target.backup.folderName}/ (${removedCount} файл., коммит ${newCommit.sha.slice(0, 7)}).`;
+          el.restoreSuccessBox.classList.remove('hidden');
+
+          showToast(target.mode === 'all' ? 'Все резервные копии удалены.' : 'Резервная копия удалена.', 'success');
+          await loadBranchesAndTree(branch);
+        } catch (err) {
+          const activeIdx = steps.findIndex((st) => st.status === 'active');
+          if (activeIdx >= 0) updateSteps(activeIdx, 'error', 'ошибка');
+          el.restoreErrorBox.textContent = err.message || 'Не удалось удалить резервную копию.';
+          el.restoreErrorBox.classList.remove('hidden');
+        } finally {
+          state.isBusy = false;
+          state.pendingDeleteTarget = null;
         }
       }
 
@@ -2117,9 +2700,23 @@
         if (repo) selectRepository(repo);
       });
 
+      [el.uploadPagesStatusBox, el.restorePagesStatusBox].forEach((box) => {
+        box.addEventListener('click', (e) => {
+          if (e.target.closest('[data-stop-pages-poll="true"]')) {
+            stopPagesPolling();
+            renderPagesStatusCard(box, {
+              state: 'info',
+              message: 'Отслеживание обновления GitHub Pages остановлено.',
+              url: state.pagesInfo && state.pagesInfo.html_url ? state.pagesInfo.html_url : '',
+            });
+          }
+        });
+      });
+
       el.branchSelect.addEventListener('change', () => {
         const branch = el.branchSelect.value;
         state.selectedBranch = branch;
+        stopPagesPolling();
         hideUploadAlerts();
         hideRestoreAlerts();
         if (!state.isEmptyRepo) {
@@ -2202,8 +2799,24 @@
           const idx = Number(restoreBtn.getAttribute('data-restore-backup'));
           const backupObj = state.backups[idx];
           if (backupObj) openRestoreConfirmModal(backupObj);
+          return;
+        }
+        const deleteBtn = e.target.closest('[data-delete-backup]');
+        if (deleteBtn) {
+          const idx = Number(deleteBtn.getAttribute('data-delete-backup'));
+          const backupObj = state.backups[idx];
+          if (backupObj) openDeleteBackupModal({ mode: 'single', backup: backupObj });
         }
       });
+
+      el.btnDeleteAllBackups.addEventListener('click', () => {
+        if (state.backups.length > 0) {
+          openDeleteBackupModal({ mode: 'all' });
+        }
+      });
+      el.btnCloseDeleteBackup.addEventListener('click', () => el.modalConfirmDeleteBackup.classList.add('hidden'));
+      el.btnCancelDeleteBackup.addEventListener('click', () => el.modalConfirmDeleteBackup.classList.add('hidden'));
+      el.btnExecuteDeleteBackup.addEventListener('click', executeDeleteBackup);
 
       el.chkBackupBeforeRestore.addEventListener('change', () => {
         el.restorePreBackupVersionWrap.classList.toggle('hidden', !el.chkBackupBeforeRestore.checked);
@@ -2228,16 +2841,166 @@
         }
       });
 
+      // --- PWA & Android Installability ---
+      let deferredInstallPrompt = null;
+
+      function createPwaIconDataUrl(size) {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return '';
+
+          // Rounded dark-slate background
+          const r = Math.round(size * 0.22);
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath();
+          ctx.moveTo(r, 0);
+          ctx.lineTo(size - r, 0);
+          ctx.quadraticCurveTo(size, 0, size, r);
+          ctx.lineTo(size, size - r);
+          ctx.quadraticCurveTo(size, size, size - r, size);
+          ctx.lineTo(r, size);
+          ctx.quadraticCurveTo(0, size, 0, size - r);
+          ctx.lineTo(0, r);
+          ctx.quadraticCurveTo(0, 0, r, 0);
+          ctx.closePath();
+          ctx.fill();
+
+          // Indigo accent ring
+          ctx.strokeStyle = '#4f46e5';
+          ctx.lineWidth = Math.max(4, Math.round(size * 0.04));
+          ctx.strokeRect(
+            Math.round(size * 0.06),
+            Math.round(size * 0.06),
+            Math.round(size * 0.88),
+            Math.round(size * 0.88)
+          );
+
+          // Crisp "GH" + "ZIP" emblem
+          ctx.fillStyle = '#ffffff';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.font = `700 ${Math.round(size * 0.34)}px Inter, -apple-system, BlinkMacSystemFont, sans-serif`;
+          ctx.fillText('GH', size / 2, size * 0.41);
+
+          ctx.fillStyle = '#818cf8';
+          ctx.font = `700 ${Math.round(size * 0.20)}px Inter, -apple-system, BlinkMacSystemFont, sans-serif`;
+          ctx.fillText('ZIP', size / 2, size * 0.72);
+
+          return canvas.toDataURL('image/png');
+        } catch (_) {
+          return '';
+        }
+      }
+
+      function initPwaSupport() {
+        const icon192 = createPwaIconDataUrl(192);
+        const icon512 = createPwaIconDataUrl(512);
+
+        if (icon192 && el.pwaAppleIconLink) {
+          el.pwaAppleIconLink.href = icon192;
+        }
+
+        const startUrl = (window.location && window.location.href && window.location.protocol.startsWith('http'))
+          ? window.location.href.split('#')[0]
+          : './';
+
+        const icons = [];
+        if (icon192) icons.push({ src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' });
+        if (icon512) icons.push({ src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' });
+
+        const manifest = {
+          name: 'GitHub ZIP Менеджер',
+          short_name: 'GitHub ZIP',
+          description: 'Управление репозиториями GitHub, обновление через ZIP и резервные копии',
+          start_url: startUrl,
+          display: 'standalone',
+          orientation: 'portrait-primary',
+          background_color: '#f8fafc',
+          theme_color: '#4f46e5',
+          lang: 'ru',
+          icons,
+        };
+
+        try {
+          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+          const manifestUrl = URL.createObjectURL(blob);
+          if (el.pwaManifestLink) {
+            el.pwaManifestLink.href = manifestUrl;
+          }
+        } catch (_) {}
+
+        const isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+          || window.navigator.standalone === true;
+
+        if (isStandalone && el.btnInstallPwa) {
+          el.btnInstallPwa.classList.add('hidden');
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredInstallPrompt = e;
+          if (el.btnInstallPwa) {
+            el.btnInstallPwa.classList.remove('hidden');
+          }
+          if (el.pwaNativePromptBox) {
+            el.pwaNativePromptBox.classList.remove('hidden');
+          }
+        });
+
+        window.addEventListener('appinstalled', () => {
+          deferredInstallPrompt = null;
+          if (el.btnInstallPwa) el.btnInstallPwa.classList.add('hidden');
+          if (el.modalInstallPwa) el.modalInstallPwa.classList.add('hidden');
+          showToast('Приложение установлено на устройство!', 'success');
+        });
+      }
+
+      async function triggerNativeInstall() {
+        if (!deferredInstallPrompt) return;
+        try {
+          deferredInstallPrompt.prompt();
+          const choice = await deferredInstallPrompt.userChoice;
+          if (choice && choice.outcome === 'accepted') {
+            showToast('Установка приложения запущена...', 'success');
+            el.modalInstallPwa.classList.add('hidden');
+          }
+        } catch (_) {}
+        deferredInstallPrompt = null;
+        if (el.pwaNativePromptBox) el.pwaNativePromptBox.classList.add('hidden');
+      }
+
+      el.btnInstallPwa.addEventListener('click', () => {
+        if (deferredInstallPrompt) {
+          triggerNativeInstall();
+          return;
+        }
+        const isHttps = window.location && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+        if (el.pwaProtocolNotice) {
+          el.pwaProtocolNotice.classList.toggle('hidden', isHttps);
+        }
+        el.modalInstallPwa.classList.remove('hidden');
+      });
+
+      el.btnTriggerNativeInstall.addEventListener('click', triggerNativeInstall);
+      el.btnCloseInstallModal.addEventListener('click', () => el.modalInstallPwa.classList.add('hidden'));
+      el.btnDismissInstallModal.addEventListener('click', () => el.modalInstallPwa.classList.add('hidden'));
+
       // Close modals on Escape key
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
           el.modalCreateRepo.classList.add('hidden');
           el.modalConfirmUpload.classList.add('hidden');
           el.modalConfirmRestore.classList.add('hidden');
+          el.modalConfirmDeleteBackup.classList.add('hidden');
+          el.modalInstallPwa.classList.add('hidden');
         }
       });
 
       // --- Init ---
+      initPwaSupport();
       const savedToken = safeStorageGet(STORAGE_KEY);
       if (savedToken) {
         el.tokenInput.value = savedToken;
