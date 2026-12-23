@@ -529,7 +529,10 @@
                           <!-- New Version Fields -->
                           <div id="newBackupFieldsRow" class="space-y-1.5 bg-white rounded-lg border border-indigo-200/80 p-2">
                             <div class="flex items-center justify-between gap-2">
-                              <span class="text-[11px] font-semibold text-indigo-600">Новая версия</span>
+                              <span class="flex items-center gap-1.5">
+                                <span class="text-[11px] font-semibold text-indigo-600">Новая версия</span>
+                                <span id="zipVersionSourceBadge" class="hidden text-[10px] font-medium px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">из файла</span>
+                              </span>
                               <button id="btnBumpNewVersion" type="button" class="text-[11px] font-mono font-medium px-2 py-0.5 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition">
                                 +1
                               </button>
@@ -1061,6 +1064,7 @@
         zipPreparedFiles: [], // { path, entry, size, gitSha? }
         zipShaComputed: false,
         zipShaComputing: false,
+        zipDetectedVersion: null,
         // Modal transient state
         newlyCreatedRepo: null,
         pendingRestoreBackup: null,
@@ -1198,6 +1202,7 @@
         oldBackupNameInput: document.getElementById('oldBackupNameInput'),
         newBackupFieldsRow: document.getElementById('newBackupFieldsRow'),
         newBackupVersionInput: document.getElementById('newBackupVersionInput'),
+        zipVersionSourceBadge: document.getElementById('zipVersionSourceBadge'),
         newBackupNameInput: document.getElementById('newBackupNameInput'),
         btnBumpNewVersion: document.getElementById('btnBumpNewVersion'),
         versionSuggestionRow: document.getElementById('versionSuggestionRow'),
@@ -1420,6 +1425,43 @@
         return `${ts || formatBackupTimestamp()}_${suffix}`;
       }
 
+      function extractVersionFromFilename(filename) {
+        if (!filename) return null;
+        const base = String(filename)
+          .trim()
+          .replace(/\.zip$/i, '')
+          .replace(/\s*\(\d+\)\s*$/, '')
+          .trim();
+        if (!base) return null;
+
+        // 1. Explicit v / ver / version prefix (e.g. minsk-studyge-v0.61, app_ver1.2.3, v2)
+        const explicitMatch = base.match(/(?:^|[\s._-])(?:version|ver|v)[\s._-]?(\d+(?:\.\d+){0,3})(?=$|[^0-9.])/i);
+        if (explicitMatch && explicitMatch[1]) {
+          return `v${explicitMatch[1]}`;
+        }
+
+        // 2. Dotted version without prefix (e.g. Calen1.0, site-0.61), excluding dates like 2026.12.23 or 23.12.2026
+        const withoutDates = base
+          .replace(/(?:^|[^0-9])(?:19|20)\d{2}[-_.]\d{1,2}[-_.]\d{1,2}(?=$|[^0-9])/g, ' ')
+          .replace(/(?:^|[^0-9])\d{1,2}[-_.]\d{1,2}[-_.](?:19|20)\d{2}(?=$|[^0-9])/g, ' ');
+        const dottedMatch = withoutDates.match(/(?:^|[^0-9.])(\d+\.\d+(?:\.\d+){0,2})(?=$|[^0-9.])/);
+        if (dottedMatch && dottedMatch[1]) {
+          return `v${dottedMatch[1]}`;
+        }
+
+        return null;
+      }
+
+      function updateZipVersionSourceBadge() {
+        if (!el.zipVersionSourceBadge) return;
+        const currentNew = el.newBackupVersionInput.value.trim();
+        if (state.zipDetectedVersion && currentNew === state.zipDetectedVersion) {
+          el.zipVersionSourceBadge.classList.remove('hidden');
+        } else {
+          el.zipVersionSourceBadge.classList.add('hidden');
+        }
+      }
+
       function syncSuggestedVersions(forceOverwrite = true) {
         const step = parseVersionStep(state.versionStep);
         state.nextBackupVersion = computeSuggestedBaseVersion();
@@ -1432,7 +1474,7 @@
 
         if (forceOverwrite) {
           el.oldBackupVersionInput.value = suggestedOld;
-          el.newBackupVersionInput.value = suggestedNew;
+          el.newBackupVersionInput.value = state.zipDetectedVersion || suggestedNew;
         }
 
         if (el.btnBumpNewVersion) {
@@ -1440,6 +1482,7 @@
           el.btnBumpNewVersion.title = `Увеличить новую версию на шаг ${step.text}`;
         }
 
+        updateZipVersionSourceBadge();
         updateVersionSuggestionBanner();
         updateBackupFolderPreview();
       }
@@ -2616,17 +2659,29 @@
             commonRoot = Array.from(firstSegments)[0];
           }
 
+          const detectedVersion = extractVersionFromFilename(file.name);
           state.zipFile = file;
           state.zipRawEntries = rawEntries;
           state.zipSkippedCount = skippedCount;
           state.zipCommonRoot = commonRoot;
           state.zipShaComputed = false;
+          state.zipDetectedVersion = detectedVersion;
 
           el.zipEmptyPrompt.classList.add('hidden');
           el.zipSelectedInfo.classList.remove('hidden');
           el.zipSelectedInfo.classList.add('flex');
           el.zipFileName.textContent = file.name;
-          el.zipFileMeta.textContent = `${formatBytes(file.size)} • файлов: ${rawEntries.length}${skippedCount > 0 ? ` • пропущено мусора: ${skippedCount}` : ''}`;
+          el.zipFileMeta.textContent = `${formatBytes(file.size)} • файлов: ${rawEntries.length}${skippedCount > 0 ? ` • пропущено мусора: ${skippedCount}` : ''}${detectedVersion ? ` • версия: ${detectedVersion}` : ''}`;
+
+          if (detectedVersion) {
+            el.newBackupVersionInput.value = detectedVersion;
+            updateZipVersionSourceBadge();
+            updateVersionSuggestionBanner();
+            updateBackupFolderPreview();
+            showToast(`Версия ${detectedVersion} подтянута из названия архива`, 'info');
+          } else {
+            updateZipVersionSourceBadge();
+          }
 
           if (commonRoot) {
             el.stripRootHint.textContent = `Обнаружена общая корневая папка: ${commonRoot}/`;
@@ -2648,8 +2703,10 @@
         state.zipSkippedCount = 0;
         state.zipCommonRoot = null;
         state.zipPreparedFiles = [];
+        const hadDetectedVersion = Boolean(state.zipDetectedVersion);
         state.zipShaComputed = false;
         state.zipShaComputing = false;
+        state.zipDetectedVersion = null;
         el.shaCompareStatus.classList.add('hidden');
         el.chkHideUnchanged.checked = false;
         el.zipFileInput.value = '';
@@ -2657,6 +2714,11 @@
         el.zipSelectedInfo.classList.add('hidden');
         el.zipSelectedInfo.classList.remove('flex');
         el.zipPreviewSection.classList.add('hidden');
+        if (hadDetectedVersion) {
+          syncSuggestedVersions(true);
+        } else {
+          updateZipVersionSourceBadge();
+        }
         el.zipParseError.classList.add('hidden');
         el.stripRootHint.textContent = 'Если все файлы лежат в одной общей папке (например, project-main/)';
         el.btnPrepareUpload.disabled = true;
@@ -4527,6 +4589,7 @@
       });
       el.oldBackupNameInput.addEventListener('input', updateBackupFolderPreview);
       el.newBackupVersionInput.addEventListener('input', () => {
+        updateZipVersionSourceBadge();
         updateVersionSuggestionBanner();
         updateBackupFolderPreview();
       });
@@ -4535,6 +4598,7 @@
       el.btnBumpNewVersion.addEventListener('click', () => {
         const current = el.newBackupVersionInput.value.trim() || state.nextBackupVersion;
         el.newBackupVersionInput.value = addVersionStep(current, state.versionStep);
+        updateZipVersionSourceBadge();
         updateVersionSuggestionBanner();
         updateBackupFolderPreview();
       });
@@ -4542,6 +4606,7 @@
       el.btnApplyVersionSuggestion.addEventListener('click', () => {
         if (state.suggestedNewVersion) {
           el.newBackupVersionInput.value = state.suggestedNewVersion;
+          updateZipVersionSourceBadge();
           updateVersionSuggestionBanner();
           updateBackupFolderPreview();
         }
