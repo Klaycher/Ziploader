@@ -111,6 +111,24 @@
       background-color: rgba(79, 70, 229, 0.22) !important;
     }
     html.dark .custom-scroll::-webkit-scrollbar-thumb { background-color: #334155; }
+    @keyframes skeletonShimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .skeleton-line {
+      background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+      background-size: 200% 100%;
+      animation: skeletonShimmer 1.4s ease-in-out infinite;
+    }
+    html.dark .skeleton-line {
+      background: linear-gradient(90deg, #1e293b 25%, #334155 50%, #1e293b 75%);
+      background-size: 200% 100%;
+    }
+    .safe-bottom-nav {
+      padding-bottom: max(0.35rem, env(safe-area-inset-bottom, 0px));
+    }
+    .tree-folder > summary::-webkit-details-marker { display: none; }
+    .tree-folder[open] > summary .tree-chevron { transform: rotate(90deg); }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
@@ -254,6 +272,19 @@
             </div>
           </div>
 
+          <div class="px-3 sm:px-4 py-2 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between gap-2 flex-wrap">
+            <div id="repoFilterChips" class="flex items-center gap-1.5 flex-wrap">
+              <button type="button" data-repo-filter="all" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-600 text-white transition">Все</button>
+              <button type="button" data-repo-filter="pinned" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition">Закреплённые <span id="filterPinnedCount" class="opacity-75">0</span></button>
+              <button type="button" data-repo-filter="private" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition">Приватные</button>
+              <button type="button" data-repo-filter="pages" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition">С Pages</button>
+            </div>
+            <button id="btnToggleRepoSort" type="button" title="Переключить сортировку" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-xs font-medium text-slate-600 transition shrink-0">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12"/></svg>
+              <span id="repoSortLabel">По дате</span>
+            </button>
+          </div>
+
           <div id="repoListError" class="hidden m-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700"></div>
 
           <div id="repoListContainer" class="divide-y divide-slate-100">
@@ -263,7 +294,7 @@
       </div>
 
       <!-- SCREEN 3: Selected Repository Workspace -->
-      <div id="repoDetailPanel" class="hidden space-y-4">
+      <div id="repoDetailPanel" class="hidden space-y-4 pb-32 sm:pb-6">
 
         <!-- Compact Repo Top Bar with Back Button -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
@@ -298,6 +329,11 @@
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
                     <span>ZIP</span>
                   </button>
+                  <a id="headerPagesQuickLink" href="#" target="_blank" rel="noopener noreferrer" title="Открыть сайт GitHub Pages" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-xs font-medium text-emerald-700 transition">
+                    <span id="headerPagesDot" class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                    <span>Сайт</span>
+                    <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                  </a>
                   <button id="btnRefreshBranch" type="button" title="Обновить состояние ветки" class="p-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 transition">
                     <svg id="iconRefreshBranch" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                   </button>
@@ -329,7 +365,7 @@
 
             <!-- Tabs Navigation -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-              <div class="border-b border-slate-200 px-4 sm:px-6 flex items-center gap-5 overflow-x-auto" role="tablist">
+              <div class="hidden sm:flex border-b border-slate-200 px-4 sm:px-6 items-center gap-5 overflow-x-auto" role="tablist">
                 <button id="tabBtnUpload" type="button" role="tab" aria-selected="true" class="py-3.5 text-sm font-medium border-b-2 border-indigo-600 text-indigo-600 transition whitespace-nowrap">
                   Обновление через ZIP
                 </button>
@@ -383,6 +419,12 @@
                         </div>
                       </div>
                       <div id="zipParseError" class="hidden mt-2.5 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700"></div>
+                    </div>
+
+                    <!-- One-line Active Settings Summary -->
+                    <div id="uploadSettingsSummary" class="flex flex-wrap items-center gap-x-2 gap-y-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-600">
+                      <span class="font-medium text-slate-800">План:</span>
+                      <span id="uploadSettingsSummaryText" class="truncate">Слияние • бэкап старой и новой версии</span>
                     </div>
 
                     <!-- Commit Message & Primary Send Bar -->
@@ -454,8 +496,17 @@
                         <div id="zipPreviewBadges" class="flex flex-wrap items-center gap-1.5 text-xs"></div>
                       </div>
                       <div id="shaCompareStatus" class="hidden text-xs text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg px-2.5 py-1.5"></div>
+                      <div class="flex items-center gap-2">
+                        <div class="relative flex-1">
+                          <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                          <input id="zipPreviewSearch" type="text" placeholder="Поиск файла в архиве..." class="w-full pl-8 pr-2.5 py-1 text-xs rounded-lg border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" />
+                        </div>
+                        <button id="btnToggleZipViewMode" type="button" title="Переключить вид: папки / плоский список" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition shrink-0">
+                          <span id="zipViewModeLabel">Папки</span>
+                        </button>
+                      </div>
                       <div class="rounded-xl border border-slate-200 overflow-hidden bg-white">
-                        <div class="max-h-52 overflow-y-auto custom-scroll divide-y divide-slate-100" id="zipPreviewList"></div>
+                        <div class="max-h-60 overflow-y-auto custom-scroll divide-y divide-slate-100" id="zipPreviewList"></div>
                       </div>
                     </div>
                   </div>
@@ -737,6 +788,43 @@
       </div>
     </section>
   </main>
+
+  <!-- Mobile Sticky Upload Action Bar -->
+  <div id="mobileUploadBar" class="hidden sm:hidden fixed bottom-[58px] left-0 right-0 z-30 bg-white/95 backdrop-blur-sm border-t border-slate-200 px-3 py-2 shadow-lg">
+    <button
+      id="btnMobilePrepareUpload"
+      type="button"
+      disabled
+      class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-sm font-semibold transition shadow-sm"
+    >
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+      <span>Отправить на GitHub</span>
+    </button>
+  </div>
+
+  <!-- Mobile Bottom Tab Bar -->
+  <nav id="mobileBottomNav" aria-label="Навигация репозитория" class="hidden sm:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-sm border-t border-slate-200 safe-bottom-nav shadow-[0_-2px_10px_rgba(15,23,42,0.06)]">
+    <div class="grid grid-cols-3 h-[58px]">
+      <button id="mobTabBtnUpload" type="button" class="flex flex-col items-center justify-center gap-0.5 text-indigo-600 font-semibold transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+        <span class="text-[11px]">ZIP</span>
+      </button>
+      <button id="mobTabBtnBackups" type="button" class="flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium transition relative">
+        <div class="relative">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>
+          <span id="mobTabBackupsBadge" class="absolute -top-1.5 -right-3 text-[10px] leading-none px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-700 font-semibold">0</span>
+        </div>
+        <span class="text-[11px]">Бэкапы</span>
+      </button>
+      <button id="mobTabBtnPages" type="button" class="flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium transition">
+        <div class="relative">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
+          <span id="mobTabPagesDot" class="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-slate-300"></span>
+        </div>
+        <span class="text-[11px]">Pages</span>
+      </button>
+    </div>
+  </nav>
 
   <!-- Modal: Create New Repository -->
   <div id="modalCreateRepo" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
@@ -1065,6 +1153,9 @@
         zipShaComputed: false,
         zipShaComputing: false,
         zipDetectedVersion: null,
+        repoFilter: 'all',
+        repoSort: 'updated',
+        zipViewMode: 'tree',
         // Modal transient state
         newlyCreatedRepo: null,
         pendingRestoreBackup: null,
@@ -1106,6 +1197,24 @@
         repoSearchInput: document.getElementById('repoSearchInput'),
         repoListError: document.getElementById('repoListError'),
         repoListContainer: document.getElementById('repoListContainer'),
+        repoFilterChips: document.getElementById('repoFilterChips'),
+        filterPinnedCount: document.getElementById('filterPinnedCount'),
+        btnToggleRepoSort: document.getElementById('btnToggleRepoSort'),
+        repoSortLabel: document.getElementById('repoSortLabel'),
+        headerPagesQuickLink: document.getElementById('headerPagesQuickLink'),
+        headerPagesDot: document.getElementById('headerPagesDot'),
+        uploadSettingsSummaryText: document.getElementById('uploadSettingsSummaryText'),
+        zipPreviewSearch: document.getElementById('zipPreviewSearch'),
+        btnToggleZipViewMode: document.getElementById('btnToggleZipViewMode'),
+        zipViewModeLabel: document.getElementById('zipViewModeLabel'),
+        mobileUploadBar: document.getElementById('mobileUploadBar'),
+        btnMobilePrepareUpload: document.getElementById('btnMobilePrepareUpload'),
+        mobileBottomNav: document.getElementById('mobileBottomNav'),
+        mobTabBtnUpload: document.getElementById('mobTabBtnUpload'),
+        mobTabBtnBackups: document.getElementById('mobTabBtnBackups'),
+        mobTabBackupsBadge: document.getElementById('mobTabBackupsBadge'),
+        mobTabBtnPages: document.getElementById('mobTabBtnPages'),
+        mobTabPagesDot: document.getElementById('mobTabPagesDot'),
 
         reposMenuView: document.getElementById('reposMenuView'),
         btnBackToRepos: document.getElementById('btnBackToRepos'),
@@ -1783,6 +1892,127 @@
         el.authErrorBox.classList.remove('hidden');
       }
 
+      function renderRepoSkeletons(count = 5) {
+        return Array.from({ length: count }).map(() => `
+          <div class="px-3 py-3 flex items-center justify-between gap-3">
+            <div class="w-5 h-5 rounded-md skeleton-line shrink-0"></div>
+            <div class="flex-1 space-y-2 min-w-0">
+              <div class="flex items-center gap-2">
+                <div class="h-3.5 w-36 rounded skeleton-line"></div>
+                <div class="h-3.5 w-14 rounded-full skeleton-line"></div>
+              </div>
+              <div class="h-2.5 w-24 rounded skeleton-line"></div>
+            </div>
+            <div class="w-4 h-4 rounded skeleton-line shrink-0"></div>
+          </div>
+        `).join('');
+      }
+
+      function renderBackupSkeletons(count = 3) {
+        return Array.from({ length: count }).map(() => `
+          <div class="rounded-xl border border-slate-200 bg-white p-4 space-y-2.5">
+            <div class="flex items-center gap-2">
+              <div class="w-4 h-4 rounded skeleton-line"></div>
+              <div class="h-4 w-12 rounded-full skeleton-line"></div>
+              <div class="h-4 w-32 rounded skeleton-line"></div>
+            </div>
+            <div class="h-3 w-48 rounded skeleton-line ml-6"></div>
+          </div>
+        `).join('');
+      }
+
+      function buildFileTreeHtml(rows, { showStatus = false, emptyText = 'Файлы не найдены.' } = {}) {
+        if (!rows || rows.length === 0) {
+          return `<div class="px-3.5 py-4 text-center text-xs text-slate-500">${escapeHtml(emptyText)}</div>`;
+        }
+
+        const root = { folders: new Map(), files: [] };
+        for (const r of rows) {
+          const parts = String(r.path || r.relPath || '').split('/').filter(Boolean);
+          if (parts.length === 0) continue;
+          let node = root;
+          for (let i = 0; i < parts.length - 1; i++) {
+            const dir = parts[i];
+            if (!node.folders.has(dir)) {
+              node.folders.set(dir, { name: dir, folders: new Map(), files: [] });
+            }
+            node = node.folders.get(dir);
+          }
+          node.files.push({ ...r, name: parts[parts.length - 1] });
+        }
+
+        function countFiles(node) {
+          let total = node.files.length;
+          for (const sub of node.folders.values()) total += countFiles(sub);
+          return total;
+        }
+
+        function renderStatusTag(status) {
+          if (!showStatus) return '';
+          if (status === 'add') return '<span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 shrink-0">Новый</span>';
+          if (status === 'modified') return '<span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 shrink-0">Изменён</span>';
+          if (status === 'unchanged') return '<span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 shrink-0">Без изм.</span>';
+          if (status === 'update') return '<span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 shrink-0">Обновить</span>';
+          if (status === 'delete') return '<span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 shrink-0">Удалить</span>';
+          return '';
+        }
+
+        function renderNode(node, depth = 0) {
+          const padPx = 10 + depth * 14;
+          const sortedFolders = Array.from(node.folders.values()).sort((a, b) => a.name.localeCompare(b.name));
+          const sortedFiles = node.files.slice().sort((a, b) => a.name.localeCompare(b.name));
+
+          let out = '';
+          for (const folder of sortedFolders) {
+            const cnt = countFiles(folder);
+            const openAttr = depth < 1 ? 'open' : '';
+            out += `
+              <details ${openAttr} class="tree-folder border-t first:border-t-0 border-slate-100">
+                <summary style="padding-left:${padPx}px" class="pr-3 py-1.5 flex items-center justify-between gap-2 text-xs cursor-pointer select-none hover:bg-slate-50 list-none">
+                  <span class="flex items-center gap-1.5 min-w-0 font-medium text-slate-700">
+                    <svg class="w-3 h-3 text-slate-400 transition-transform tree-chevron shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                    <svg class="w-3.5 h-3.5 text-amber-500 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"/></svg>
+                    <span class="font-mono truncate">${escapeHtml(folder.name)}</span>
+                  </span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-500 shrink-0">${cnt}</span>
+                </summary>
+                <div>${renderNode(folder, depth + 1)}</div>
+              </details>
+            `;
+          }
+
+          for (const file of sortedFiles) {
+            const textCls = file.status === 'delete'
+              ? 'line-through text-slate-400'
+              : (file.status === 'unchanged' ? 'text-slate-400' : 'text-slate-700');
+            out += `
+              <div style="padding-left:${padPx + 14}px" class="pr-3 py-1.5 flex items-center justify-between gap-2 text-xs border-t first:border-t-0 border-slate-100 hover:bg-slate-50">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  ${renderStatusTag(file.status)}
+                  <span class="font-mono truncate ${textCls}">${escapeHtml(file.name)}</span>
+                </div>
+                <span class="text-slate-400 shrink-0">${formatBytes(file.size)}</span>
+              </div>
+            `;
+          }
+          return out;
+        }
+
+        return renderNode(root, 0);
+      }
+
+      function syncMobileBars() {
+        const inRepo = Boolean(state.selectedRepo) && !el.repoDetailPanel.classList.contains('hidden');
+        if (el.mobileBottomNav) {
+          el.mobileBottomNav.classList.toggle('hidden', !inRepo);
+        }
+        if (el.mobileUploadBar && el.btnMobilePrepareUpload) {
+          const showUploadBar = inRepo && state.activeTab === 'upload' && Boolean(state.zipFile) && state.zipPreparedFiles.length > 0;
+          el.mobileUploadBar.classList.toggle('hidden', !showUploadBar);
+          el.btnMobilePrepareUpload.disabled = el.btnPrepareUpload.disabled;
+        }
+      }
+
       function showReposMainMenu() {
         stopPagesPolling();
         state.selectedRepo = null;
@@ -1791,6 +2021,7 @@
         hideRestoreAlerts();
         el.repoDetailPanel.classList.add('hidden');
         el.reposMenuView.classList.remove('hidden');
+        syncMobileBars();
         renderRepoList();
       }
 
@@ -2204,6 +2435,7 @@
         el.reposMenuView.classList.remove('hidden');
         el.repoDetailPanel.classList.add('hidden');
         el.authSection.classList.remove('hidden');
+        syncMobileBars();
         showToast('Токен очищен, выполнен выход.', 'info');
       }
 
@@ -2211,7 +2443,7 @@
       async function loadRepositories() {
         el.repoListError.classList.add('hidden');
         el.iconRefreshRepos.classList.add('animate-spin');
-        el.repoListContainer.innerHTML = '<div class="p-6 text-center text-xs text-slate-500">Загрузка репозиториев...</div>';
+        el.repoListContainer.innerHTML = renderRepoSkeletons(5);
 
         try {
           let allRepos = [];
@@ -2274,26 +2506,58 @@
         applyRepoFilter();
       }
 
+      function updateRepoFilterChipsUI() {
+        const pinnedCount = state.repos.filter((r) => state.pinnedRepoIds.has(r.id)).length;
+        if (el.filterPinnedCount) el.filterPinnedCount.textContent = String(pinnedCount);
+        if (el.repoFilterChips) {
+          el.repoFilterChips.querySelectorAll('[data-repo-filter]').forEach((btn) => {
+            const active = btn.getAttribute('data-repo-filter') === state.repoFilter;
+            btn.className = active
+              ? 'px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-600 text-white transition'
+              : 'px-2.5 py-1 rounded-lg text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition';
+          });
+        }
+        if (el.repoSortLabel) {
+          el.repoSortLabel.textContent = state.repoSort === 'name' ? 'А–Я' : 'По дате';
+        }
+      }
+
       function applyRepoFilter() {
         const q = el.repoSearchInput.value.trim().toLowerCase();
-        const base = q
-          ? state.repos.filter((r) =>
-              r.name.toLowerCase().includes(q) ||
-              r.full_name.toLowerCase().includes(q) ||
-              (r.description && r.description.toLowerCase().includes(q))
-            )
-          : state.repos.slice();
+        let base = state.repos.slice();
 
-        // Keep pinned repositories at the top while preserving original order inside each group
+        if (state.repoFilter === 'pinned') {
+          base = base.filter((r) => state.pinnedRepoIds.has(r.id));
+        } else if (state.repoFilter === 'private') {
+          base = base.filter((r) => r.private);
+        } else if (state.repoFilter === 'pages') {
+          base = base.filter((r) => r.has_pages);
+        }
+
+        if (q) {
+          base = base.filter((r) =>
+            r.name.toLowerCase().includes(q) ||
+            r.full_name.toLowerCase().includes(q) ||
+            (r.description && r.description.toLowerCase().includes(q))
+          );
+        }
+
+        const sorter = state.repoSort === 'name'
+          ? (a, b) => a.name.localeCompare(b.name, 'ru', { sensitivity: 'base' })
+          : (a, b) => new Date(b.updated_at || 0) - new Date(a.updated_at || 0);
+
         const pinned = [];
         const others = [];
         for (const r of base) {
           if (state.pinnedRepoIds.has(r.id)) pinned.push(r);
           else others.push(r);
         }
+        pinned.sort(sorter);
+        others.sort(sorter);
         state.filteredRepos = pinned.concat(others);
 
         el.repoCountBadge.textContent = String(state.filteredRepos.length);
+        updateRepoFilterChipsUI();
         renderRepoList();
       }
 
@@ -2371,6 +2635,8 @@
         state.selectedBackupFolders.clear();
         state.pagesInfo = null;
         el.repoPagesLinkBadge.classList.add('hidden');
+        if (el.headerPagesQuickLink) el.headerPagesQuickLink.classList.add('hidden');
+        syncMobileBars();
 
         // Load branches + tree, and check if GitHub Pages is active for badge
         const [_, pagesInfo] = await Promise.all([
@@ -2393,6 +2659,7 @@
         el.branchSelect.disabled = true;
         el.branchFilesCount.textContent = 'Загрузка ветки...';
         el.branchBackupsCount.textContent = '';
+        el.backupsListContainer.innerHTML = renderBackupSkeletons(3);
 
         try {
           const branches = await ghRequest(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/branches?per_page=100`, {}, 'branch');
@@ -2416,6 +2683,7 @@
             el.branchFilesCount.textContent = 'Файлов в корне: 0';
             el.branchBackupsCount.textContent = 'Резервных копий: 0';
             el.tabBackupsBadge.textContent = '0';
+            if (el.mobTabBackupsBadge) el.mobTabBackupsBadge.textContent = '0';
             syncSuggestedVersions(true);
             renderBackupsList();
             refreshZipPreview();
@@ -2481,6 +2749,7 @@
           el.branchFilesCount.textContent = `Файлов в корне: ${rootFilesCount}`;
           el.branchBackupsCount.textContent = `Резервных копий: ${state.backups.length}`;
           el.tabBackupsBadge.textContent = String(state.backups.length);
+          if (el.mobTabBackupsBadge) el.mobTabBackupsBadge.textContent = String(state.backups.length);
           el.branchTruncatedBadge.classList.toggle('hidden', !state.treeTruncated);
 
           syncSuggestedVersions(true);
@@ -2709,6 +2978,7 @@
         state.zipDetectedVersion = null;
         el.shaCompareStatus.classList.add('hidden');
         el.chkHideUnchanged.checked = false;
+        if (el.zipPreviewSearch) el.zipPreviewSearch.value = '';
         el.zipFileInput.value = '';
         el.zipEmptyPrompt.classList.remove('hidden');
         el.zipSelectedInfo.classList.add('hidden');
@@ -2730,10 +3000,20 @@
         el.oldBackupFieldsRow.classList.toggle('hidden', !el.chkCreateBackup.checked);
         el.newBackupFieldsRow.classList.toggle('hidden', !el.chkBackupNewVersion.checked);
 
-        if (!anyBackupChecked) return;
-
         const nonBackupCount = getCurrentNonBackupBlobs().length;
         const plan = planBackupVersions(nonBackupCount > 0);
+
+        if (el.uploadSettingsSummaryText) {
+          const modeLabel = getUpdateMode() === 'replace' ? 'Замена' : 'Слияние';
+          let backupLabel = 'без бэкапа';
+          if (plan.wantOld && plan.wantNew) backupLabel = `бэкап ${plan.oldVer} → ${plan.newVer}`;
+          else if (plan.wantNew) backupLabel = `бэкап новой: ${plan.newVer}`;
+          else if (plan.wantOld) backupLabel = `бэкап старой: ${plan.oldVer}`;
+          const shaLabel = el.chkCompareSha && el.chkCompareSha.checked ? ' • SHA-1 вкл.' : '';
+          el.uploadSettingsSummaryText.textContent = `${modeLabel} • ${backupLabel}${shaLabel}`;
+        }
+
+        if (!anyBackupChecked) return;
         const lines = [];
 
         if (el.chkCreateBackup.checked) {
@@ -2760,6 +3040,7 @@
         if (!state.zipFile || state.zipRawEntries.length === 0) {
           el.zipPreviewSection.classList.add('hidden');
           el.btnPrepareUpload.disabled = true;
+          syncMobileBars();
           return;
         }
 
@@ -2858,38 +3139,53 @@
         el.zipPreviewBadges.innerHTML = badges.join('');
 
         const hideUnchanged = el.chkHideUnchanged.checked && unchangedCount > 0;
-        const visibleRows = hideUnchanged ? previewRows.filter((r) => r.status !== 'unchanged') : previewRows;
-        const maxRender = 200;
+        const searchQ = el.zipPreviewSearch ? el.zipPreviewSearch.value.trim().toLowerCase() : '';
+        let visibleRows = hideUnchanged ? previewRows.filter((r) => r.status !== 'unchanged') : previewRows;
+        if (searchQ) {
+          visibleRows = visibleRows.filter((r) => r.path.toLowerCase().includes(searchQ));
+        }
+
+        const maxRender = 250;
         const slice = visibleRows.slice(0, maxRender);
-        const rowsHtml = slice.length > 0 ? slice.map((r) => {
-          let tag = '';
-          if (r.status === 'add') {
-            tag = '<span class="text-[11px] font-medium px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 shrink-0">Новый</span>';
-          } else if (r.status === 'modified') {
-            tag = '<span class="text-[11px] font-medium px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 shrink-0">Изменён</span>';
-          } else if (r.status === 'unchanged') {
-            tag = '<span class="text-[11px] font-medium px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 shrink-0">Без изменений</span>';
-          } else if (r.status === 'update') {
-            tag = '<span class="text-[11px] font-medium px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 shrink-0">Обновить</span>';
-          } else {
-            tag = '<span class="text-[11px] font-medium px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 shrink-0">Удалить</span>';
-          }
-          return `
-            <div class="px-3.5 py-2 flex items-center justify-between gap-3 text-xs hover:bg-slate-50">
-              <div class="flex items-center gap-2 min-w-0">
-                ${tag}
-                <span class="font-mono truncate ${r.status === 'delete' ? 'line-through text-slate-400' : (r.status === 'unchanged' ? 'text-slate-400' : 'text-slate-700')}">${escapeHtml(r.path)}</span>
+        const emptyMsg = searchQ
+          ? 'По вашему запросу файлы в архиве не найдены.'
+          : 'Все файлы в архиве идентичны файлам в репозитории.';
+
+        let rowsHtml = '';
+        if (state.zipViewMode === 'tree') {
+          rowsHtml = buildFileTreeHtml(slice, { showStatus: true, emptyText: emptyMsg });
+        } else {
+          rowsHtml = slice.length > 0 ? slice.map((r) => {
+            let tag = '';
+            if (r.status === 'add') {
+              tag = '<span class="text-[11px] font-medium px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 shrink-0">Новый</span>';
+            } else if (r.status === 'modified') {
+              tag = '<span class="text-[11px] font-medium px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 shrink-0">Изменён</span>';
+            } else if (r.status === 'unchanged') {
+              tag = '<span class="text-[11px] font-medium px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 shrink-0">Без изменений</span>';
+            } else if (r.status === 'update') {
+              tag = '<span class="text-[11px] font-medium px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 shrink-0">Обновить</span>';
+            } else {
+              tag = '<span class="text-[11px] font-medium px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 shrink-0">Удалить</span>';
+            }
+            return `
+              <div class="px-3.5 py-2 flex items-center justify-between gap-3 text-xs hover:bg-slate-50">
+                <div class="flex items-center gap-2 min-w-0">
+                  ${tag}
+                  <span class="font-mono truncate ${r.status === 'delete' ? 'line-through text-slate-400' : (r.status === 'unchanged' ? 'text-slate-400' : 'text-slate-700')}">${escapeHtml(r.path)}</span>
+                </div>
+                <span class="text-slate-400 shrink-0">${formatBytes(r.size)}</span>
               </div>
-              <span class="text-slate-400 shrink-0">${formatBytes(r.size)}</span>
-            </div>
-          `;
-        }).join('') : '<div class="px-3.5 py-4 text-center text-xs text-slate-500">Все файлы в архиве идентичны файлам в репозитории.</div>';
+            `;
+          }).join('') : `<div class="px-3.5 py-4 text-center text-xs text-slate-500">${escapeHtml(emptyMsg)}</div>`;
+        }
 
         const moreHtml = visibleRows.length > maxRender
           ? `<div class="px-3.5 py-2 text-xs text-center text-slate-500 bg-slate-50">…и ещё ${visibleRows.length - maxRender} файл(ов)</div>`
           : '';
 
         el.zipPreviewList.innerHTML = rowsHtml + moreHtml;
+        syncMobileBars();
       }
 
       // --- Concurrency helper for blob uploads ---
@@ -2969,6 +3265,7 @@
         stopPagesPolling();
         state.isBusy = true;
         el.btnPrepareUpload.disabled = true;
+        syncMobileBars();
         hideUploadAlerts();
 
         const owner = state.selectedRepo.owner.login;
@@ -3263,6 +3560,7 @@
         } finally {
           state.isBusy = false;
           el.btnPrepareUpload.disabled = !(state.selectedRepo && state.zipPreparedFiles.length > 0);
+          syncMobileBars();
         }
       }
 
@@ -3310,14 +3608,15 @@
           const dateInfo = b.dateStr
             ? `${escapeHtml(b.dateStr)} в ${escapeHtml(b.timeStr)}`
             : escapeHtml(b.folderName);
-          const previewFiles = b.files.slice(0, 50).map((f) =>
-            `<div class="px-3 py-1.5 text-xs font-mono text-slate-600 flex justify-between gap-2 border-t border-slate-100">
-              <span class="truncate">${escapeHtml(f.relPath)}</span>
-              <span class="text-slate-400 shrink-0">${formatBytes(f.size)}</span>
-            </div>`
-          ).join('');
-          const moreFiles = b.files.length > 50
-            ? `<div class="px-3 py-1.5 text-xs text-slate-400 border-t border-slate-100 text-center">…и ещё ${b.files.length - 50} файл(ов)</div>`
+          const previewFiles = buildFileTreeHtml(
+            b.files.slice(0, 150).map((f) => ({ path: f.relPath, size: f.size })),
+            { showStatus: false, emptyText: 'Файлов нет.' }
+          );
+          const moreFiles = b.files.length > 150
+            ? `<div class="px-3 py-1.5 text-xs text-slate-400 border-t border-slate-100 text-center">…и ещё ${b.files.length - 150} файл(ов)</div>`
+            : '';
+          const searchBarHtml = b.files.length > 6
+            ? `<div class="p-2 border-t border-slate-200/80 bg-white sticky top-0 z-10"><input type="text" data-backup-file-search="${idx}" placeholder="Поиск файла в бэкапе..." class="w-full px-2.5 py-1 text-xs rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" /></div>`
             : '';
 
           return `
@@ -3357,8 +3656,9 @@
                   </button>
                 </div>
               </div>
-              <div id="backupFilesDrawer-${idx}" class="hidden bg-slate-50/70 max-h-48 overflow-y-auto custom-scroll">
-                ${previewFiles}${moreFiles}
+              <div id="backupFilesDrawer-${idx}" class="hidden bg-slate-50/70 max-h-60 overflow-y-auto custom-scroll">
+                ${searchBarHtml}
+                <div id="backupFilesTree-${idx}">${previewFiles}${moreFiles}</div>
               </div>
             </div>
           `;
@@ -4150,6 +4450,16 @@
           el.repoPagesLinkBadge.href = pages.html_url;
           el.repoPagesLinkBadge.classList.remove('hidden');
           el.tabPagesStatusDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+          if (el.mobTabPagesDot) el.mobTabPagesDot.className = 'absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-emerald-500';
+          if (el.headerPagesQuickLink) {
+            el.headerPagesQuickLink.href = pages.html_url;
+            el.headerPagesQuickLink.classList.remove('hidden');
+            if (el.headerPagesDot) {
+              el.headerPagesDot.className = pages.status === 'building'
+                ? 'w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0'
+                : (pages.status === 'errored' ? 'w-2 h-2 rounded-full bg-rose-500 shrink-0' : 'w-2 h-2 rounded-full bg-emerald-500 shrink-0');
+            }
+          }
           el.btnDisablePages.classList.remove('hidden');
           el.btnSavePages.textContent = 'Сохранить настройки';
 
@@ -4182,6 +4492,8 @@
         } else {
           el.repoPagesLinkBadge.classList.add('hidden');
           el.tabPagesStatusDot.className = 'w-2 h-2 rounded-full bg-slate-300';
+          if (el.mobTabPagesDot) el.mobTabPagesDot.className = 'absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-slate-300';
+          if (el.headerPagesQuickLink) el.headerPagesQuickLink.classList.add('hidden');
           el.btnDisablePages.classList.add('hidden');
           el.btnSavePages.textContent = 'Включить GitHub Pages';
 
@@ -4389,6 +4701,19 @@
         el.tabBtnPages.className = isPages
           ? 'py-3.5 text-sm font-medium border-b-2 border-indigo-600 text-indigo-600 transition flex items-center gap-2 whitespace-nowrap'
           : 'py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex items-center gap-2 whitespace-nowrap';
+
+        if (el.mobTabBtnUpload && el.mobTabBtnBackups && el.mobTabBtnPages) {
+          el.mobTabBtnUpload.className = isUpload
+            ? 'flex flex-col items-center justify-center gap-0.5 text-indigo-600 font-semibold transition'
+            : 'flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium transition';
+          el.mobTabBtnBackups.className = isBackups
+            ? 'flex flex-col items-center justify-center gap-0.5 text-indigo-600 font-semibold transition relative'
+            : 'flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium transition relative';
+          el.mobTabBtnPages.className = isPages
+            ? 'flex flex-col items-center justify-center gap-0.5 text-indigo-600 font-semibold transition'
+            : 'flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium transition';
+        }
+        syncMobileBars();
       }
 
       // --- Event Listeners ---
@@ -4408,6 +4733,62 @@
       el.btnBackToRepos.addEventListener('click', showReposMainMenu);
       el.btnRefreshRepos.addEventListener('click', loadRepositories);
       el.repoSearchInput.addEventListener('input', applyRepoFilter);
+
+      if (el.repoFilterChips) {
+        el.repoFilterChips.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-repo-filter]');
+          if (!btn) return;
+          state.repoFilter = btn.getAttribute('data-repo-filter') || 'all';
+          applyRepoFilter();
+        });
+      }
+
+      if (el.btnToggleRepoSort) {
+        el.btnToggleRepoSort.addEventListener('click', () => {
+          state.repoSort = state.repoSort === 'updated' ? 'name' : 'updated';
+          applyRepoFilter();
+        });
+      }
+
+      if (el.zipPreviewSearch) {
+        el.zipPreviewSearch.addEventListener('input', () => refreshZipPreview());
+      }
+
+      if (el.btnToggleZipViewMode) {
+        el.btnToggleZipViewMode.addEventListener('click', () => {
+          state.zipViewMode = state.zipViewMode === 'tree' ? 'list' : 'tree';
+          if (el.zipViewModeLabel) {
+            el.zipViewModeLabel.textContent = state.zipViewMode === 'tree' ? 'Папки' : 'Список';
+          }
+          refreshZipPreview();
+        });
+      }
+
+      if (el.mobTabBtnUpload) el.mobTabBtnUpload.addEventListener('click', () => switchTab('upload'));
+      if (el.mobTabBtnBackups) el.mobTabBtnBackups.addEventListener('click', () => switchTab('backups'));
+      if (el.mobTabBtnPages) el.mobTabBtnPages.addEventListener('click', () => switchTab('pages'));
+      if (el.btnMobilePrepareUpload) el.btnMobilePrepareUpload.addEventListener('click', () => el.btnPrepareUpload.click());
+
+      el.backupsListContainer.addEventListener('input', (e) => {
+        const searchInput = e.target.closest('[data-backup-file-search]');
+        if (!searchInput) return;
+        const idx = Number(searchInput.getAttribute('data-backup-file-search'));
+        const backup = state.backups[idx];
+        const treeEl = document.getElementById(`backupFilesTree-${idx}`);
+        if (!backup || !treeEl) return;
+        const q = searchInput.value.trim().toLowerCase();
+        const filtered = q
+          ? backup.files.filter((f) => f.relPath.toLowerCase().includes(q))
+          : backup.files;
+        const html = buildFileTreeHtml(
+          filtered.slice(0, 150).map((f) => ({ path: f.relPath, size: f.size })),
+          { showStatus: false, emptyText: q ? 'Файлы по запросу не найдены.' : 'Файлов нет.' }
+        );
+        const more = filtered.length > 150
+          ? `<div class="px-3 py-1.5 text-xs text-slate-400 border-t border-slate-100 text-center">…и ещё ${filtered.length - 150} файл(ов)</div>`
+          : '';
+        treeEl.innerHTML = html + more;
+      });
 
       el.btnToggleTheme.addEventListener('click', () => {
         applyTheme(!state.darkMode, true);
@@ -4549,6 +4930,7 @@
 
       el.chkStripRoot.addEventListener('change', refreshZipPreview);
       el.chkCompareSha.addEventListener('change', () => {
+        updateBackupFolderPreview();
         if (el.chkCompareSha.checked) {
           computeZipGitShasIfAllowed();
         } else {
