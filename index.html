@@ -50,6 +50,13 @@
     html.dark .bg-white\/95,
     html.dark .bg-white\/90,
     html.dark .bg-white\/80 { background-color: #111827 !important; }
+    #zipDropZone, button, a { -webkit-tap-highlight-color: transparent; }
+    html.dark #zipDropZone:not(.drop-active) { background-color: transparent !important; }
+    html.dark .disabled\:bg-slate-300:disabled {
+      background-color: #334155 !important;
+      color: #94a3b8 !important;
+    }
+    html.dark #mobileFixedFooter,
     html.dark #mobileBottomNav,
     html.dark #mobileUploadBar {
       background-color: rgba(17, 24, 39, 0.96) !important;
@@ -97,7 +104,9 @@
     html.dark .text-indigo-700,
     html.dark .text-indigo-600 { color: #a5b4fc !important; }
     html.dark .bg-emerald-50,
-    html.dark .bg-emerald-50\/70 { background-color: rgba(16, 185, 129, 0.14) !important; }
+    html.dark .bg-emerald-50\/70,
+    html.dark .bg-emerald-50\/80 { background-color: rgba(16, 185, 129, 0.16) !important; }
+    html.dark .bg-indigo-100 { background-color: #1e293b !important; }
     html.dark .border-emerald-200,
     html.dark .border-emerald-200\/80,
     html.dark .border-emerald-300 { border-color: rgba(16, 185, 129, 0.35) !important; }
@@ -166,6 +175,7 @@
           <span class="hidden sm:inline">Установить</span>
         </button>
         <div id="headerAuthControls" class="hidden items-center gap-2 sm:gap-3 shrink-0">
+        <span id="demoModeBadge" class="hidden text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 shrink-0">Тест</span>
         <div id="headerUserInfo" class="flex items-center gap-1.5 sm:gap-2 bg-slate-100 rounded-full p-1 sm:pr-3">
           <img id="headerUserAvatar" src="" alt="" class="w-6 h-6 rounded-full bg-slate-200 object-cover" />
           <span id="headerUserLogin" class="hidden sm:inline text-xs sm:text-sm font-medium text-slate-700 max-w-[120px] truncate"></span>
@@ -202,7 +212,10 @@
 
         <form id="authForm" class="space-y-4">
           <div>
-            <label for="tokenInput" class="block text-sm font-medium text-slate-700 mb-1.5">GitHub Personal Access Token</label>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <label for="tokenInput" class="block text-sm font-medium text-slate-700">GitHub Personal Access Token</label>
+              <span class="text-[11px] text-slate-400">Введите <code class="font-mono px-1 py-0.5 rounded bg-slate-100 text-slate-600">1</code> для теста</span>
+            </div>
             <div class="relative">
               <input
                 id="tokenInput"
@@ -398,7 +411,7 @@
                       <input id="zipFileInput" type="file" accept=".zip,application/zip,application/x-zip-compressed" class="hidden" />
                       <div
                         id="zipDropZone"
-                        class="border-2 border-dashed border-slate-300 rounded-2xl p-5 text-center hover:border-indigo-400 hover:bg-slate-50/70 transition cursor-pointer"
+                        class="border-2 border-dashed border-slate-300 rounded-2xl p-5 text-center hover:border-indigo-400 transition cursor-pointer"
                       >
                         <div id="zipEmptyPrompt" class="flex flex-col sm:flex-row items-center justify-center gap-3 text-center sm:text-left">
                           <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
@@ -427,6 +440,13 @@
                         </div>
                       </div>
                       <div id="zipParseError" class="hidden mt-2.5 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700"></div>
+                      <div id="demoZipBar" class="hidden mt-2.5 flex items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs">
+                        <span class="text-amber-800 font-medium">Тестовый режим</span>
+                        <button id="btnDemoLoadZip" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-medium transition shadow-sm shrink-0">
+                          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                          <span id="btnDemoLoadZipLabel">Загрузить тестовый ZIP</span>
+                        </button>
+                      </div>
                     </div>
 
                     <!-- One-line Active Settings Summary -->
@@ -451,7 +471,7 @@
                         id="btnPrepareUpload"
                         type="button"
                         disabled
-                        class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-sm font-medium transition shadow-sm shrink-0"
+                        class="hidden sm:inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-sm font-medium transition shadow-sm shrink-0"
                       >
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
                         <span>Отправить на GitHub</span>
@@ -797,22 +817,33 @@
     </section>
   </main>
 
-  <!-- Mobile Sticky Upload Action Bar -->
-  <div id="mobileUploadBar" class="hidden sm:hidden fixed bottom-[58px] left-0 right-0 z-30 bg-white/95 backdrop-blur-sm border-t border-slate-200 px-3 py-2 shadow-lg">
-    <button
-      id="btnMobilePrepareUpload"
-      type="button"
-      disabled
-      class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-sm font-semibold transition shadow-sm"
-    >
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-      <span>Отправить на GitHub</span>
-    </button>
-  </div>
+  <!-- Unified Mobile Fixed Footer (Upload Action / Progress + Bottom Tab Bar) -->
+  <div id="mobileFixedFooter" class="hidden sm:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-sm border-t border-slate-200 safe-bottom-nav shadow-[0_-4px_16px_rgba(15,23,42,0.08)]">
+    <!-- Mobile Upload Action / Live Progress Bar -->
+    <div id="mobileUploadBar" class="hidden px-4 pt-2.5 pb-2 border-b border-slate-200/80">
+      <button
+        id="btnMobilePrepareUpload"
+        type="button"
+        disabled
+        class="w-full h-11 inline-flex items-center justify-center gap-2 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-sm font-semibold transition shadow-sm"
+      >
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+        <span>Отправить на GitHub</span>
+      </button>
+      <div id="mobileUploadProgressWrap" class="hidden rounded-xl border border-indigo-200 bg-indigo-50/70 px-3 py-2 space-y-1.5 cursor-pointer" title="Нажмите, чтобы перейти к деталям">
+        <div id="mobileUploadProgressRow" class="flex items-center justify-between gap-2 text-xs font-medium text-indigo-900">
+          <span id="mobileUploadProgressLabel" class="truncate">Подготовка...</span>
+          <span id="mobileUploadProgressPercent" class="font-mono shrink-0">0%</span>
+        </div>
+        <div class="w-full h-1.5 bg-indigo-100 rounded-full overflow-hidden">
+          <div id="mobileUploadProgressBar" class="h-full bg-indigo-600 transition-all duration-200" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
 
-  <!-- Mobile Bottom Tab Bar -->
-  <nav id="mobileBottomNav" aria-label="Навигация репозитория" class="hidden sm:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-sm border-t border-slate-200 safe-bottom-nav shadow-[0_-2px_10px_rgba(15,23,42,0.06)]">
-    <div class="grid grid-cols-3 h-[58px]">
+    <!-- Mobile Bottom Tab Bar -->
+    <nav id="mobileBottomNav" aria-label="Навигация репозитория">
+      <div class="grid grid-cols-3 h-14">
       <button id="mobTabBtnUpload" type="button" class="flex flex-col items-center justify-center gap-0.5 text-indigo-600 font-semibold transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
         <span class="text-[11px]">ZIP</span>
@@ -831,8 +862,9 @@
         </div>
         <span class="text-[11px]">Pages</span>
       </button>
-    </div>
-  </nav>
+      </div>
+    </nav>
+  </div>
 
   <!-- Modal: Create New Repository -->
   <div id="modalCreateRepo" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
@@ -1164,6 +1196,10 @@
         repoFilter: 'all',
         repoSort: 'updated',
         zipViewMode: 'tree',
+        mobileUploadStatus: 'idle', // 'idle' | 'uploading' | 'done' | 'error'
+        mobileUploadDoneTimer: null,
+        demoMode: false,
+        demoZipCounter: 0,
         // Modal transient state
         newlyCreatedRepo: null,
         pendingRestoreBackup: null,
@@ -1178,6 +1214,10 @@
       // DOM References
       const el = {
         headerAuthControls: document.getElementById('headerAuthControls'),
+        demoModeBadge: document.getElementById('demoModeBadge'),
+        demoZipBar: document.getElementById('demoZipBar'),
+        btnDemoLoadZip: document.getElementById('btnDemoLoadZip'),
+        btnDemoLoadZipLabel: document.getElementById('btnDemoLoadZipLabel'),
         headerUserAvatar: document.getElementById('headerUserAvatar'),
         headerUserLogin: document.getElementById('headerUserLogin'),
         btnToggleTheme: document.getElementById('btnToggleTheme'),
@@ -1215,8 +1255,14 @@
         zipPreviewSearch: document.getElementById('zipPreviewSearch'),
         btnToggleZipViewMode: document.getElementById('btnToggleZipViewMode'),
         zipViewModeLabel: document.getElementById('zipViewModeLabel'),
+        mobileFixedFooter: document.getElementById('mobileFixedFooter'),
         mobileUploadBar: document.getElementById('mobileUploadBar'),
         btnMobilePrepareUpload: document.getElementById('btnMobilePrepareUpload'),
+        mobileUploadProgressWrap: document.getElementById('mobileUploadProgressWrap'),
+        mobileUploadProgressRow: document.getElementById('mobileUploadProgressRow'),
+        mobileUploadProgressLabel: document.getElementById('mobileUploadProgressLabel'),
+        mobileUploadProgressPercent: document.getElementById('mobileUploadProgressPercent'),
+        mobileUploadProgressBar: document.getElementById('mobileUploadProgressBar'),
         mobileBottomNav: document.getElementById('mobileBottomNav'),
         mobTabBtnUpload: document.getElementById('mobTabBtnUpload'),
         mobTabBtnBackups: document.getElementById('mobTabBtnBackups'),
@@ -1827,7 +1873,424 @@
         return apiMsg ? `Ошибка GitHub API (${status}): ${apiMsg}` : `Не удалось выполнить запрос к GitHub (код ${status}).`;
       }
 
+      // --- Demo Mode In-Memory GitHub Engine (Token === "1") ---
+      const demoStore = {
+        initialized: false,
+        nextRepoId: 900100,
+        nextShaSeq: 1,
+        user: {
+          login: 'DemoUser',
+          name: 'Тестовый аккаунт',
+          avatar_url: 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#4f46e5"/><text x="32" y="42" text-anchor="middle" fill="#fff" font-family="sans-serif" font-size="28" font-weight="700">T</text></svg>'),
+        },
+        repos: new Map(),
+      };
+
+      function demoDelay(ms) {
+        return new Promise((resolve) => setTimeout(resolve, ms));
+      }
+
+      function demoNextSha(prefix = 'd0') {
+        const hex = (demoStore.nextShaSeq++).toString(16).padStart(38, '0');
+        return (prefix + hex).slice(0, 40);
+      }
+
+      async function demoStoreBlobUtf8(repoObj, text) {
+        const bytes = new TextEncoder().encode(String(text));
+        const sha = await computeGitBlobSha(bytes);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        repoObj.blobs.set(sha, { content: btoa(bin), size: bytes.length });
+        return { sha, size: bytes.length };
+      }
+
+      async function demoStoreBlobBase64(repoObj, b64) {
+        const clean = String(b64 || '').replace(/\s+/g, '');
+        const bin = atob(clean);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const sha = await computeGitBlobSha(bytes);
+        repoObj.blobs.set(sha, { content: clean, size: bytes.length });
+        return { sha, size: bytes.length };
+      }
+
+      async function demoSeedRepo(config) {
+        const id = demoStore.nextRepoId++;
+        const owner = demoStore.user.login;
+        const repoObj = {
+          meta: {
+            id,
+            name: config.name,
+            full_name: `${owner}/${config.name}`,
+            owner: { login: owner },
+            private: Boolean(config.private),
+            description: config.description || '',
+            default_branch: config.defaultBranch || 'main',
+            html_url: `https://github.com/${owner}/${config.name}`,
+            updated_at: config.updatedAt || new Date().toISOString(),
+            has_pages: Boolean(config.pages),
+          },
+          branches: new Map(),
+          commits: new Map(),
+          trees: new Map(),
+          blobs: new Map(),
+          pages: config.pages
+            ? {
+                html_url: `https://${owner.toLowerCase()}.github.io/${config.name}/`,
+                status: 'built',
+                build_type: 'workflow',
+                source: { branch: config.defaultBranch || 'main', path: '/' },
+                cname: null,
+              }
+            : null,
+          pagesBuild: null,
+        };
+
+        const entries = [];
+        for (const [path, text] of Object.entries(config.files || {})) {
+          const { sha, size } = await demoStoreBlobUtf8(repoObj, text);
+          entries.push({ path, mode: '100644', type: 'blob', sha, size });
+        }
+
+        const treeSha = demoNextSha('t0');
+        repoObj.trees.set(treeSha, entries);
+        const commitSha = demoNextSha('c0');
+        repoObj.commits.set(commitSha, {
+          sha: commitSha,
+          tree: { sha: treeSha },
+          message: 'Initial demo commit',
+          html_url: `https://github.com/${owner}/${config.name}/commit/${commitSha}`,
+        });
+
+        for (const br of (config.branches || ['main'])) {
+          repoObj.branches.set(br, commitSha);
+        }
+
+        demoStore.repos.set(config.name.toLowerCase(), repoObj);
+        return repoObj;
+      }
+
+      async function initDemoStore() {
+        demoStore.repos.clear();
+        demoStore.nextRepoId = 900100;
+        demoStore.nextShaSeq = 1;
+        state.demoZipCounter = 0;
+
+        const now = Date.now();
+        await demoSeedRepo({
+          name: 'MinskStudyGe',
+          private: false,
+          description: 'Интерактивная карта и учебный гид (демо)',
+          updatedAt: new Date(now - 1000 * 60 * 15).toISOString(),
+          branches: ['main', 'dev'],
+          pages: true,
+          files: {
+            'index.html': '<!DOCTYPE html><html><head><title>MinskStudyGe v0.8</title></head><body><h1>MinskStudyGe</h1></body></html>',
+            'manifest.webmanifest': '{"name":"MinskStudyGe","short_name":"MinskGe","display":"standalone"}',
+            'styles/main.css': 'body { font-family: Inter, sans-serif; margin: 0; background: #0b1120; color: #fff; }',
+            'js/app.js': 'console.log("MinskStudyGe v0.8 initialized");',
+            'js/map-layer.js': 'export function initMap() { return "map-ready"; }',
+            'scripts/fetch_data.py': 'print("Fetching Minsk study data...")',
+            '_backups/2026-12-20_18-30-00_v0.7_Старт/index.html': '<!DOCTYPE html><html><body><h1>MinskStudyGe v0.7</h1></body></html>',
+            '_backups/2026-12-20_18-30-00_v0.7_Старт/js/app.js': 'console.log("MinskStudyGe v0.7");',
+            '_backups/2026-12-22_21-10-00_v0.8_Карта/index.html': '<!DOCTYPE html><html><head><title>MinskStudyGe v0.8</title></head><body><h1>MinskStudyGe</h1></body></html>',
+            '_backups/2026-12-22_21-10-00_v0.8_Карта/js/app.js': 'console.log("MinskStudyGe v0.8 initialized");',
+            '_backups/_notes.json': JSON.stringify({
+              '2026-12-22_21-10-00_v0.8_Карта': 'Добавлены новые слои карты и ускорена загрузка.',
+            }, null, 2),
+          },
+        });
+
+        await demoSeedRepo({
+          name: 'Ziploader',
+          private: false,
+          description: 'Менеджер ZIP-обновлений для GitHub',
+          updatedAt: new Date(now - 1000 * 60 * 60 * 4).toISOString(),
+          branches: ['main'],
+          pages: true,
+          files: {
+            'index.html': '<!DOCTYPE html><html><head><title>Ziploader v1.0</title></head><body><h1>Ziploader</h1></body></html>',
+            'assets/icon.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#4f46e5"/></svg>',
+            'README.md': '# Ziploader\nУдобная загрузка ZIP-архивов в GitHub.',
+            '_backups/2026-12-21_14-00-00_v1.0_Релиз/index.html': '<!DOCTYPE html><html><head><title>Ziploader v1.0</title></head><body><h1>Ziploader</h1></body></html>',
+          },
+        });
+
+        await demoSeedRepo({
+          name: 'PrivateNotes',
+          private: true,
+          description: 'Личные заметки и черновики',
+          updatedAt: new Date(now - 1000 * 60 * 60 * 24 * 2).toISOString(),
+          branches: ['main'],
+          pages: false,
+          files: {
+            'README.md': '# PrivateNotes\nПриватный репозиторий без GitHub Pages.',
+            'notes/todo.md': '- Проверить загрузку ZIP\n- Проверить бэкапы\n- Включить GitHub Pages',
+            'notes/ideas.md': 'Идеи для новых функций приложения.',
+          },
+        });
+
+        demoStore.initialized = true;
+      }
+
+      async function demoGhRequest(endpoint, options = {}, context = '') {
+        const method = (options.method || 'GET').toUpperCase();
+        const body = options.body || null;
+        const cleanPath = endpoint.replace(/^https?:\/\/api\.github\.com/, '');
+        const [pathname, queryStr = ''] = cleanPath.split('?');
+        const params = new URLSearchParams(queryStr);
+
+        if (pathname === '/user' && method === 'GET') {
+          await demoDelay(120);
+          return demoStore.user;
+        }
+
+        if (pathname === '/user/repos') {
+          if (method === 'GET') {
+            await demoDelay(220);
+            const page = Number(params.get('page') || 1);
+            if (page > 1) return [];
+            return Array.from(demoStore.repos.values()).map((r) => ({ ...r.meta }));
+          }
+          if (method === 'POST') {
+            await demoDelay(200);
+            const name = String((body && body.name) || '').trim();
+            if (!name) throw new GitHubError('Укажите название репозитория.', 422, null);
+            if (demoStore.repos.has(name.toLowerCase())) {
+              throw new GitHubError('Репозиторий с таким именем уже существует.', 422, null);
+            }
+            const created = await demoSeedRepo({
+              name,
+              private: Boolean(body && body.private),
+              description: (body && body.description) || '',
+              branches: body && body.auto_init ? ['main'] : [],
+              pages: false,
+              files: body && body.auto_init ? { 'README.md': `# ${name}\n` } : {},
+            });
+            return { ...created.meta };
+          }
+        }
+
+        const repoMatch = pathname.match(/^\/repos\/([^/]+)\/([^/]+)(\/.*)?$/);
+        if (!repoMatch) {
+          throw new GitHubError(`Демо-маршрут не найден: ${pathname}`, 404, null);
+        }
+        const repoName = decodeURIComponent(repoMatch[2]);
+        const subPath = repoMatch[3] || '';
+        const repoObj = demoStore.repos.get(repoName.toLowerCase());
+        if (!repoObj) {
+          throw new GitHubError('Репозиторий не найден в тестовом режиме.', 404, null);
+        }
+
+        if (subPath === '/branches' && method === 'GET') {
+          await demoDelay(140);
+          return Array.from(repoObj.branches.entries()).map(([name, sha]) => ({
+            name,
+            commit: { sha },
+          }));
+        }
+
+        const refMatch = subPath.match(/^\/git\/ref\/heads\/(.+)$/);
+        if (refMatch && method === 'GET') {
+          const branch = decodeURIComponent(refMatch[1]);
+          const sha = repoObj.branches.get(branch);
+          if (!sha) throw new GitHubError('Ветка не найдена.', 404, null);
+          return { ref: `refs/heads/${branch}`, object: { sha, type: 'commit' } };
+        }
+
+        const refsPatchMatch = subPath.match(/^\/git\/refs\/heads\/(.+)$/);
+        if (refsPatchMatch && method === 'PATCH') {
+          await demoDelay(150);
+          const branch = decodeURIComponent(refsPatchMatch[1]);
+          const newSha = body && body.sha;
+          repoObj.branches.set(branch, newSha);
+          repoObj.meta.updated_at = new Date().toISOString();
+          if (repoObj.pages && (!repoObj.pages.source || repoObj.pages.source.branch === branch)) {
+            repoObj.pages.status = 'building';
+            repoObj.pagesBuild = {
+              sha: newSha,
+              startedAt: Date.now(),
+              durationMs: 5000,
+            };
+          }
+          return { ref: `refs/heads/${branch}`, object: { sha: newSha, type: 'commit' } };
+        }
+
+        if (subPath === '/git/refs' && method === 'POST') {
+          await demoDelay(160);
+          const ref = String((body && body.ref) || '');
+          const branch = ref.replace(/^refs\/heads\//, '');
+          if (!branch || repoObj.branches.has(branch)) {
+            throw new GitHubError('Ветка уже существует или указано неверное имя.', 422, null);
+          }
+          repoObj.branches.set(branch, body.sha);
+          return { ref, object: { sha: body.sha, type: 'commit' } };
+        }
+
+        const commitGetMatch = subPath.match(/^\/git\/commits\/([^/]+)$/);
+        if (commitGetMatch && method === 'GET') {
+          const commit = repoObj.commits.get(commitGetMatch[1]);
+          if (!commit) throw new GitHubError('Коммит не найден.', 404, null);
+          return commit;
+        }
+        if (subPath === '/git/commits' && method === 'POST') {
+          await demoDelay(140);
+          const sha = demoNextSha('c1');
+          const commitObj = {
+            sha,
+            tree: { sha: body.tree },
+            message: body.message || 'Demo commit',
+            html_url: `${repoObj.meta.html_url}/commit/${sha}`,
+          };
+          repoObj.commits.set(sha, commitObj);
+          return commitObj;
+        }
+
+        const treeGetMatch = subPath.match(/^\/git\/trees\/([^/]+)$/);
+        if (treeGetMatch && method === 'GET') {
+          const entries = repoObj.trees.get(treeGetMatch[1]) || [];
+          return { sha: treeGetMatch[1], tree: entries.map((e) => ({ ...e })), truncated: false };
+        }
+        if (subPath === '/git/trees' && method === 'POST') {
+          await demoDelay(180);
+          const sha = demoNextSha('t1');
+          const entries = (body && Array.isArray(body.tree) ? body.tree : []).map((e) => {
+            const blob = repoObj.blobs.get(e.sha);
+            return {
+              path: e.path,
+              mode: e.mode || '100644',
+              type: e.type || 'blob',
+              sha: e.sha,
+              size: blob ? blob.size : 0,
+            };
+          });
+          repoObj.trees.set(sha, entries);
+          return { sha, tree: entries };
+        }
+
+        const blobGetMatch = subPath.match(/^\/git\/blobs\/([^/]+)$/);
+        if (blobGetMatch && method === 'GET') {
+          const blob = repoObj.blobs.get(blobGetMatch[1]);
+          if (!blob) throw new GitHubError('Файл (blob) не найден.', 404, null);
+          return { sha: blobGetMatch[1], content: blob.content, encoding: 'base64', size: blob.size };
+        }
+        if (subPath === '/git/blobs' && method === 'POST') {
+          await demoDelay(140);
+          const stored = await demoStoreBlobBase64(repoObj, body && body.content);
+          return { sha: stored.sha };
+        }
+
+        const contentsMatch = subPath.match(/^\/contents\/(.+)$/);
+        if (contentsMatch && method === 'PUT') {
+          await demoDelay(180);
+          const filePath = decodeURIComponent(contentsMatch[1]);
+          const branch = (body && body.branch) || repoObj.meta.default_branch || 'main';
+          const stored = await demoStoreBlobBase64(repoObj, body && body.content);
+          const treeSha = demoNextSha('t2');
+          repoObj.trees.set(treeSha, [{ path: filePath, mode: '100644', type: 'blob', sha: stored.sha, size: stored.size }]);
+          const commitSha = demoNextSha('c2');
+          const commitObj = {
+            sha: commitSha,
+            tree: { sha: treeSha },
+            message: (body && body.message) || 'Initial commit',
+            html_url: `${repoObj.meta.html_url}/commit/${commitSha}`,
+          };
+          repoObj.commits.set(commitSha, commitObj);
+          repoObj.branches.set(branch, commitSha);
+          return { commit: commitObj };
+        }
+
+        if (subPath === '/pages') {
+          await demoDelay(100);
+          if (method === 'GET') {
+            if (!repoObj.pages) throw new GitHubError('GitHub Pages не включён.', 404, null);
+            if (repoObj.pagesBuild && Date.now() - repoObj.pagesBuild.startedAt >= repoObj.pagesBuild.durationMs) {
+              repoObj.pages.status = 'built';
+            }
+            return { ...repoObj.pages };
+          }
+          if (method === 'POST' || method === 'PUT') {
+            const srcBranch = (body && body.source && body.source.branch) || repoObj.meta.default_branch || 'main';
+            const srcPath = (body && body.source && body.source.path) || '/';
+            const cname = body && Object.prototype.hasOwnProperty.call(body, 'cname') ? body.cname : (repoObj.pages ? repoObj.pages.cname : null);
+            repoObj.pages = {
+              html_url: cname ? `https://${cname}/` : `https://${demoStore.user.login.toLowerCase()}.github.io/${repoObj.meta.name}/`,
+              status: 'built',
+              build_type: 'workflow',
+              source: { branch: srcBranch, path: srcPath },
+              cname: cname || null,
+            };
+            repoObj.meta.has_pages = true;
+            return { ...repoObj.pages };
+          }
+          if (method === 'DELETE') {
+            repoObj.pages = null;
+            repoObj.pagesBuild = null;
+            repoObj.meta.has_pages = false;
+            return null;
+          }
+        }
+
+        if (subPath === '/actions/runs' && method === 'GET') {
+          const headSha = params.get('head_sha');
+          if (repoObj.pagesBuild && (!headSha || repoObj.pagesBuild.sha === headSha)) {
+            const elapsed = Date.now() - repoObj.pagesBuild.startedAt;
+            const done = elapsed >= repoObj.pagesBuild.durationMs;
+            if (done && repoObj.pages) repoObj.pages.status = 'built';
+            return {
+              workflow_runs: [{
+                id: 5001,
+                name: 'pages-build-deployment',
+                path: 'dynamic/pages/pages-build-deployment',
+                status: done ? 'completed' : 'in_progress',
+                conclusion: done ? 'success' : null,
+                html_url: `${repoObj.meta.html_url}/actions`,
+              }],
+            };
+          }
+          return { workflow_runs: [] };
+        }
+
+        if (subPath === '/deployments' && method === 'GET') return [];
+        if (subPath === '/pages/builds' && method === 'GET') return [];
+
+        throw new GitHubError(`Неподдерживаемый демо-запрос: ${method} ${subPath}`, 404, null);
+      }
+
+      async function generateAndLoadDemoZip() {
+        if (!state.demoMode || !state.selectedRepo) return;
+        state.demoZipCounter++;
+        const nextVer = (el.newBackupVersionInput && el.newBackupVersionInput.value.trim()) || `v1.${state.demoZipCounter}`;
+        const cleanVer = nextVer.startsWith('v') ? nextVer : `v${nextVer}`;
+        const repoSlug = state.selectedRepo.name.toLowerCase().replace(/[^a-z0-9-_]/g, '-');
+        const zipName = `${repoSlug}-${cleanVer}.zip`;
+
+        const zip = new JSZip();
+        const existingFiles = getCurrentNonBackupBlobs();
+        const repoObj = demoStore.repos.get(state.selectedRepo.name.toLowerCase());
+
+        let modCount = 0;
+        for (const f of existingFiles) {
+          const blob = repoObj && repoObj.blobs.get(f.sha);
+          let text = blob ? base64ToUtf8(blob.content) : `// ${f.path}`;
+          if (modCount < 2 && (f.path.endsWith('.html') || f.path.endsWith('.js') || f.path.endsWith('.md'))) {
+            text += `\n<!-- Тестовое обновление ${cleanVer} (${new Date().toLocaleTimeString('ru-RU')}) -->`;
+            modCount++;
+          }
+          zip.file(f.path, text);
+        }
+
+        zip.file(`updates/changelog-${cleanVer}.txt`, `Тестовый релиз ${cleanVer}\nСгенерировано в тестовом режиме.\n`);
+
+        const blob = await zip.generateAsync({ type: 'blob' });
+        const demoFile = new File([blob], zipName, { type: 'application/zip' });
+        await handleZipFile(demoFile);
+      }
+
       async function ghRequest(endpoint, options = {}, context = '') {
+        if (state.demoMode) {
+          return demoGhRequest(endpoint, options, context);
+        }
         const url = endpoint.startsWith('http') ? endpoint : `${API_BASE}${endpoint}`;
         const headers = {
           'Accept': 'application/vnd.github+json',
@@ -1874,19 +2337,30 @@
         el.btnConnect.disabled = true;
         el.btnConnectText.textContent = 'Проверка токена...';
 
+        state.demoMode = cleanToken === '1';
         state.token = cleanToken;
         try {
+          if (state.demoMode) {
+            await initDemoStore();
+          }
           const user = await ghRequest('/user', {}, 'auth');
           state.user = user;
-          if (remember) {
-            safeStorageSet(STORAGE_KEY, cleanToken);
-          } else {
-            safeStorageRemove(STORAGE_KEY);
+          if (!state.demoMode) {
+            if (remember) {
+              safeStorageSet(STORAGE_KEY, cleanToken);
+            } else {
+              safeStorageRemove(STORAGE_KEY);
+            }
           }
+          if (el.demoModeBadge) el.demoModeBadge.classList.toggle('hidden', !state.demoMode);
+          if (el.demoZipBar) el.demoZipBar.classList.toggle('hidden', !state.demoMode);
           enterWorkspace();
           await loadRepositories();
         } catch (err) {
           state.token = '';
+        state.demoMode = false;
+        if (el.demoModeBadge) el.demoModeBadge.classList.add('hidden');
+        if (el.demoZipBar) el.demoZipBar.classList.add('hidden');
           state.user = null;
           showAuthError(err.message || 'Не удалось выполнить авторизацию.');
         } finally {
@@ -2011,12 +2485,21 @@
 
       function syncMobileBars() {
         const inRepo = Boolean(state.selectedRepo) && !el.repoDetailPanel.classList.contains('hidden');
-        if (el.mobileBottomNav) {
-          el.mobileBottomNav.classList.toggle('hidden', !inRepo);
+        if (el.mobileFixedFooter) {
+          el.mobileFixedFooter.classList.toggle('hidden', !inRepo);
         }
-        if (el.mobileUploadBar && el.btnMobilePrepareUpload) {
-          const showUploadBar = inRepo && state.activeTab === 'upload' && Boolean(state.zipFile) && state.zipPreparedFiles.length > 0;
+        if (el.mobileUploadBar && el.btnMobilePrepareUpload && el.mobileUploadProgressWrap) {
+          const hasZip = Boolean(state.zipFile) && state.zipPreparedFiles.length > 0;
+          const isProgressActive = state.isBusy
+            || state.mobileUploadStatus === 'uploading'
+            || state.mobileUploadStatus === 'pages_building'
+            || state.mobileUploadStatus === 'done'
+            || state.mobileUploadStatus === 'error';
+          const onUploadOrRestoreTab = state.activeTab === 'upload' || (state.activeTab === 'backups' && state.mobileUploadStatus === 'pages_building');
+          const showUploadBar = inRepo && ((state.activeTab === 'upload' && hasZip) || (onUploadOrRestoreTab && isProgressActive));
           el.mobileUploadBar.classList.toggle('hidden', !showUploadBar);
+          el.btnMobilePrepareUpload.classList.toggle('hidden', isProgressActive);
+          el.mobileUploadProgressWrap.classList.toggle('hidden', !isProgressActive);
           el.btnMobilePrepareUpload.disabled = el.btnPrepareUpload.disabled;
         }
       }
@@ -2148,6 +2631,65 @@
             </div>
           `;
         }
+
+        // Mirror GitHub Pages deployment progress into the mobile bottom status bar
+        if (el.mobileUploadProgressWrap) {
+          if (info.state === 'checking' || info.state === 'building') {
+            if (state.mobileUploadDoneTimer) {
+              clearTimeout(state.mobileUploadDoneTimer);
+              state.mobileUploadDoneTimer = null;
+            }
+            state.mobileUploadStatus = 'pages_building';
+            el.mobileUploadProgressWrap.className = 'rounded-xl border border-indigo-200 bg-indigo-50/70 px-3 py-2 space-y-1.5 cursor-pointer';
+            if (el.mobileUploadProgressRow) el.mobileUploadProgressRow.className = 'flex items-center justify-between gap-2 text-xs font-medium text-indigo-900';
+            el.mobileUploadProgressLabel.textContent = `GitHub Pages: ${info.message}`;
+            el.mobileUploadProgressPercent.textContent = info.elapsedText || '…';
+            el.mobileUploadProgressBar.style.width = '100%';
+            el.mobileUploadProgressBar.className = 'h-full bg-indigo-500 animate-pulse transition-all duration-300';
+            syncMobileBars();
+          } else if (info.state === 'updated') {
+            if (state.mobileUploadDoneTimer) clearTimeout(state.mobileUploadDoneTimer);
+            state.mobileUploadStatus = 'done';
+            el.mobileUploadProgressWrap.className = 'rounded-xl border border-emerald-300 bg-emerald-50/80 px-3 py-2 space-y-1.5 cursor-pointer';
+            if (el.mobileUploadProgressRow) el.mobileUploadProgressRow.className = 'flex items-center justify-between gap-2 text-xs font-semibold text-emerald-800';
+            el.mobileUploadProgressLabel.textContent = '✓ Сайт GitHub Pages обновился!';
+            el.mobileUploadProgressPercent.textContent = '100%';
+            el.mobileUploadProgressBar.style.width = '100%';
+            el.mobileUploadProgressBar.className = 'h-full bg-emerald-500 transition-all duration-200';
+            syncMobileBars();
+            state.mobileUploadDoneTimer = setTimeout(() => {
+              if (!state.isBusy && state.mobileUploadStatus === 'done') {
+                state.mobileUploadStatus = 'idle';
+                syncMobileBars();
+              }
+            }, 6000);
+          } else if (info.state === 'error') {
+            if (state.mobileUploadDoneTimer) clearTimeout(state.mobileUploadDoneTimer);
+            state.mobileUploadStatus = 'error';
+            el.mobileUploadProgressWrap.className = 'rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 space-y-1 cursor-pointer';
+            if (el.mobileUploadProgressRow) el.mobileUploadProgressRow.className = 'flex items-center justify-between gap-2 text-xs font-medium text-rose-700';
+            el.mobileUploadProgressLabel.textContent = 'Ошибка GitHub Pages — нажмите для подробностей';
+            el.mobileUploadProgressPercent.textContent = '!';
+            el.mobileUploadProgressBar.style.width = '100%';
+            el.mobileUploadProgressBar.className = 'h-full bg-rose-500 transition-all duration-200';
+            syncMobileBars();
+          } else if (state.mobileUploadStatus === 'pages_building') {
+            if (state.mobileUploadDoneTimer) clearTimeout(state.mobileUploadDoneTimer);
+            state.mobileUploadStatus = 'done';
+            el.mobileUploadProgressWrap.className = 'rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 space-y-1 cursor-pointer';
+            el.mobileUploadProgressLabel.textContent = info.message || 'Коммит создан';
+            el.mobileUploadProgressPercent.textContent = '✓';
+            el.mobileUploadProgressBar.style.width = '100%';
+            el.mobileUploadProgressBar.className = 'h-full bg-emerald-500 transition-all duration-200';
+            syncMobileBars();
+            state.mobileUploadDoneTimer = setTimeout(() => {
+              if (!state.isBusy && state.mobileUploadStatus === 'done') {
+                state.mobileUploadStatus = 'idle';
+                syncMobileBars();
+              }
+            }, 3500);
+          }
+        }
       }
 
       async function trackGitHubPagesUpdate(owner, repoName, branch, commitSha, targetBoxEl) {
@@ -2190,7 +2732,7 @@
 
         const maxDurationMs = 5 * 60 * 1000;
         const startTimeoutSec = 45;
-        const pollIntervalMs = 4000;
+        const pollIntervalMs = state.demoMode ? 1000 : 4000;
         let sawAnyActivity = false;
 
         async function pollOnce() {
@@ -2880,6 +3422,13 @@
 
       async function handleZipFile(file) {
         if (!file) return;
+        if (state.mobileUploadDoneTimer) {
+          clearTimeout(state.mobileUploadDoneTimer);
+          state.mobileUploadDoneTimer = null;
+        }
+        if (!state.isBusy) {
+          state.mobileUploadStatus = 'idle';
+        }
         hideUploadAlerts();
         el.zipParseError.classList.add('hidden');
 
@@ -3253,6 +3802,14 @@
         el.uploadSuccessBox.classList.add('hidden');
         el.uploadPagesStatusBox.classList.add('hidden');
         el.uploadStepsList.innerHTML = '';
+        if (state.mobileUploadDoneTimer) {
+          clearTimeout(state.mobileUploadDoneTimer);
+          state.mobileUploadDoneTimer = null;
+        }
+        if (!state.isBusy) {
+          state.mobileUploadStatus = 'idle';
+          syncMobileBars();
+        }
       }
 
       function setUploadProgress(percent, label) {
@@ -3261,9 +3818,23 @@
         const pct = Math.max(0, Math.min(100, Math.round(percent)));
         el.uploadProgressPercent.textContent = `${pct}%`;
         el.uploadProgressBar.style.width = `${pct}%`;
-        el.uploadProgressBar.className = pct >= 100
+        const barCls = pct >= 100
           ? 'h-full bg-emerald-500 transition-all duration-200'
           : 'h-full bg-indigo-600 transition-all duration-200';
+        el.uploadProgressBar.className = barCls;
+
+        if (el.mobileUploadProgressWrap) {
+          state.mobileUploadStatus = pct >= 100 ? 'done' : 'uploading';
+          el.mobileUploadProgressWrap.className = pct >= 100
+            ? 'rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 space-y-1.5 cursor-pointer'
+            : 'rounded-xl border border-indigo-200 bg-indigo-50/70 px-3 py-2 space-y-1.5 cursor-pointer';
+          if (el.mobileUploadProgressRow) el.mobileUploadProgressRow.className = pct >= 100 ? 'flex items-center justify-between gap-2 text-xs font-medium text-emerald-800' : 'flex items-center justify-between gap-2 text-xs font-medium text-indigo-900';
+          el.mobileUploadProgressLabel.textContent = label;
+          el.mobileUploadProgressPercent.textContent = `${pct}%`;
+          el.mobileUploadProgressBar.style.width = `${pct}%`;
+          el.mobileUploadProgressBar.className = barCls;
+          syncMobileBars();
+        }
       }
 
       async function executeZipUpload() {
@@ -3565,6 +4136,15 @@
           if (activeIdx >= 0) updateSteps(activeIdx, 'error', 'ошибка');
           el.uploadErrorBox.textContent = err.message || 'Произошла ошибка при отправке файлов на GitHub.';
           el.uploadErrorBox.classList.remove('hidden');
+          if (el.mobileUploadProgressWrap) {
+            state.mobileUploadStatus = 'error';
+            el.mobileUploadProgressWrap.className = 'rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 space-y-1 cursor-pointer';
+            if (el.mobileUploadProgressRow) el.mobileUploadProgressRow.className = 'flex items-center justify-between gap-2 text-xs font-medium text-rose-700';
+            el.mobileUploadProgressLabel.textContent = 'Ошибка отправки — нажмите для подробностей';
+            el.mobileUploadProgressPercent.textContent = '!';
+            el.mobileUploadProgressBar.style.width = '100%';
+            el.mobileUploadProgressBar.className = 'h-full bg-rose-500 transition-all duration-200';
+          }
         } finally {
           state.isBusy = false;
           el.btnPrepareUpload.disabled = !(state.selectedRepo && state.zipPreparedFiles.length > 0);
@@ -3577,6 +4157,13 @@
         el.uploadCommitLink.href = url;
         el.uploadSuccessBox.classList.remove('hidden');
         showToast('Коммит успешно создан на GitHub!', 'success');
+        if (state.mobileUploadDoneTimer) clearTimeout(state.mobileUploadDoneTimer);
+        state.mobileUploadDoneTimer = setTimeout(() => {
+          if (!state.isBusy && state.mobileUploadStatus === 'done') {
+            state.mobileUploadStatus = 'idle';
+            syncMobileBars();
+          }
+        }, 4500);
       }
 
       // --- Backups List & Restore ---
@@ -4776,6 +5363,18 @@
       if (el.mobTabBtnBackups) el.mobTabBtnBackups.addEventListener('click', () => switchTab('backups'));
       if (el.mobTabBtnPages) el.mobTabBtnPages.addEventListener('click', () => switchTab('pages'));
       if (el.btnMobilePrepareUpload) el.btnMobilePrepareUpload.addEventListener('click', () => el.btnPrepareUpload.click());
+      if (el.btnDemoLoadZip) el.btnDemoLoadZip.addEventListener('click', () => generateAndLoadDemoZip());
+      if (el.mobileUploadProgressWrap) {
+        el.mobileUploadProgressWrap.addEventListener('click', () => {
+          const pagesTarget = state.activeTab === 'backups'
+            ? el.restorePagesStatusBox
+            : (!el.uploadPagesStatusBox.classList.contains('hidden') ? el.uploadPagesStatusBox : null);
+          const target = !el.uploadErrorBox.classList.contains('hidden')
+            ? el.uploadErrorBox
+            : (pagesTarget || (!el.uploadSuccessBox.classList.contains('hidden') ? el.uploadSuccessBox : el.uploadProgressBox));
+          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+      }
 
       el.backupsListContainer.addEventListener('input', (e) => {
         const searchInput = e.target.closest('[data-backup-file-search]');
