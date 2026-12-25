@@ -478,7 +478,12 @@
                       </button>
                     </div>
 
-                    <!-- Upload Progress & Result -->
+                    <!-- Upload Progress & Result (hidden by default on mobile; toggled by tapping bottom progress bar) -->
+                    <div id="uploadDetailsContainer" class="hidden sm:block space-y-3">
+                      <div id="mobileUploadDetailsHeader" class="hidden sm:hidden items-center justify-between text-xs text-slate-500 px-1">
+                        <span class="font-medium">Подробности обновления</span>
+                        <button id="btnCloseUploadDetails" type="button" class="text-indigo-600 hover:text-indigo-800 font-medium">Свернуть ✕</button>
+                      </div>
                     <div id="uploadProgressBox" class="hidden rounded-xl border border-indigo-200 bg-indigo-50/70 p-4 space-y-2.5">
                       <div class="flex items-center justify-between text-xs font-medium text-indigo-900">
                         <span id="uploadProgressLabel">Подготовка...</span>
@@ -506,6 +511,7 @@
                       </div>
                       <!-- GitHub Pages Live Deployment Tracker -->
                       <div id="uploadPagesStatusBox" class="hidden mt-2 pt-2.5 border-t border-emerald-200/80"></div>
+                    </div>
                     </div>
 
                     <!-- File Preview (compact scrollable) -->
@@ -830,10 +836,13 @@
         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
         <span>Отправить на GitHub</span>
       </button>
-      <div id="mobileUploadProgressWrap" class="hidden rounded-xl border border-indigo-200 bg-indigo-50/70 px-3 py-2 space-y-1.5 cursor-pointer" title="Нажмите, чтобы перейти к деталям">
+      <div id="mobileUploadProgressWrap" class="hidden rounded-xl border border-indigo-200 bg-indigo-50/70 px-3 py-2 space-y-1.5 cursor-pointer select-none" title="Нажмите, чтобы показать или скрыть подробности">
         <div id="mobileUploadProgressRow" class="flex items-center justify-between gap-2 text-xs font-medium text-indigo-900">
           <span id="mobileUploadProgressLabel" class="truncate">Подготовка...</span>
-          <span id="mobileUploadProgressPercent" class="font-mono shrink-0">0%</span>
+          <span class="flex items-center gap-1.5 shrink-0">
+            <span id="mobileUploadProgressPercent" class="font-mono">0%</span>
+            <svg id="mobileUploadProgressChevron" class="w-3.5 h-3.5 opacity-70 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+          </span>
         </div>
         <div class="w-full h-1.5 bg-indigo-100 rounded-full overflow-hidden">
           <div id="mobileUploadProgressBar" class="h-full bg-indigo-600 transition-all duration-200" style="width: 0%"></div>
@@ -1154,6 +1163,7 @@
       const STEP_STORAGE_KEY = 'gh_zip_manager_version_step_v1';
       const THEME_STORAGE_KEY = 'gh_zip_manager_theme_v1';
       const PINNED_REPOS_KEY = 'gh_zip_manager_pinned_repos_v1';
+      const PAGES_AVG_STORAGE_KEY = 'gh_zip_manager_pages_avg_v1';
       const API_BASE = 'https://api.github.com';
       const BACKUPS_DIR = '_backups';
       const BACKUP_NOTES_PATH = '_backups/_notes.json';
@@ -1196,8 +1206,14 @@
         repoFilter: 'all',
         repoSort: 'updated',
         zipViewMode: 'tree',
-        mobileUploadStatus: 'idle', // 'idle' | 'uploading' | 'done' | 'error'
+        mobileUploadStatus: 'idle', // 'idle' | 'uploading' | 'pages_building' | 'done' | 'error'
         mobileUploadDoneTimer: null,
+        mobileDetailsOpen: false,
+        pagesProgressTimer: null,
+        pagesTrackStartedAt: 0,
+        pagesEstimatedSec: 35,
+        pagesCurrentRepoKey: '',
+        demoPagesDurations: [],
         demoMode: false,
         demoZipCounter: 0,
         // Modal transient state
@@ -1260,6 +1276,10 @@
         btnMobilePrepareUpload: document.getElementById('btnMobilePrepareUpload'),
         mobileUploadProgressWrap: document.getElementById('mobileUploadProgressWrap'),
         mobileUploadProgressRow: document.getElementById('mobileUploadProgressRow'),
+        mobileUploadProgressChevron: document.getElementById('mobileUploadProgressChevron'),
+        uploadDetailsContainer: document.getElementById('uploadDetailsContainer'),
+        mobileUploadDetailsHeader: document.getElementById('mobileUploadDetailsHeader'),
+        btnCloseUploadDetails: document.getElementById('btnCloseUploadDetails'),
         mobileUploadProgressLabel: document.getElementById('mobileUploadProgressLabel'),
         mobileUploadProgressPercent: document.getElementById('mobileUploadProgressPercent'),
         mobileUploadProgressBar: document.getElementById('mobileUploadProgressBar'),
@@ -2528,8 +2548,116 @@
         el.headerUserAvatar.alt = state.user.login || 'Аватар';
       }
 
+      function loadPagesAvgMap() {
+        try {
+          const raw = safeStorageGet(PAGES_AVG_STORAGE_KEY);
+          if (!raw) return {};
+          const parsed = JSON.parse(raw);
+          return parsed && typeof parsed === 'object' ? parsed : {};
+        } catch (_) {
+          return {};
+        }
+      }
+
+      function getPagesAvgSeconds(repoKey) {
+        if (state.demoMode) {
+          if (state.demoPagesDurations.length > 0) {
+            const sum = state.demoPagesDurations.reduce((a, b) => a + b, 0);
+            return Math.max(3, Math.round(sum / state.demoPagesDurations.length));
+          }
+          return 5;
+        }
+        const map = loadPagesAvgMap();
+        const repoList = Array.isArray(map[repoKey]) ? map[repoKey].filter((n) => typeof n === 'number' && n >= 2 && n <= 300) : [];
+        if (repoList.length > 0) {
+          return Math.max(4, Math.round(repoList.reduce((a, b) => a + b, 0) / repoList.length));
+        }
+        const all = Object.values(map).flat().filter((n) => typeof n === 'number' && n >= 2 && n <= 300);
+        if (all.length > 0) {
+          return Math.max(4, Math.round(all.reduce((a, b) => a + b, 0) / all.length));
+        }
+        return 35;
+      }
+
+      function recordPagesBuildDuration(repoKey, durationSec) {
+        const sec = Math.round(Number(durationSec) || 0);
+        if (sec < 2 || sec > 300) return getPagesAvgSeconds(repoKey);
+        if (state.demoMode) {
+          state.demoPagesDurations.push(sec);
+          if (state.demoPagesDurations.length > 10) state.demoPagesDurations.shift();
+          return getPagesAvgSeconds(repoKey);
+        }
+        const map = loadPagesAvgMap();
+        const list = Array.isArray(map[repoKey]) ? map[repoKey].slice(-9) : [];
+        list.push(sec);
+        map[repoKey] = list;
+        safeStorageSet(PAGES_AVG_STORAGE_KEY, JSON.stringify(map));
+        return getPagesAvgSeconds(repoKey);
+      }
+
+      function computeEstimatedPagesPercent(elapsedSec, avgSec) {
+        const safeAvg = Math.max(3, avgSec || 35);
+        if (elapsedSec <= 0) return 2;
+        if (elapsedSec <= safeAvg) {
+          return Math.max(2, Math.min(90, Math.round((elapsedSec / safeAvg) * 90)));
+        }
+        const extra = elapsedSec - safeAvg;
+        return Math.min(97, 90 + Math.round(7 * (1 - Math.exp(-extra / Math.max(6, safeAvg * 0.6)))));
+      }
+
+      function stopPagesProgressTicker() {
+        if (state.pagesProgressTimer) {
+          clearInterval(state.pagesProgressTimer);
+          state.pagesProgressTimer = null;
+        }
+      }
+
+      function updatePagesProgressVisual() {
+        if (!state.pagesTrackStartedAt || state.mobileUploadStatus !== 'pages_building') return;
+        const elapsed = Math.max(0.2, (Date.now() - state.pagesTrackStartedAt) / 1000);
+        const avg = state.pagesEstimatedSec || 35;
+        const pct = computeEstimatedPagesPercent(elapsed, avg);
+        const secRounded = Math.floor(elapsed);
+
+        if (el.mobileUploadProgressBar) {
+          el.mobileUploadProgressBar.style.width = `${pct}%`;
+          el.mobileUploadProgressBar.className = 'h-full bg-indigo-600 transition-all duration-300';
+        }
+        if (el.mobileUploadProgressPercent) {
+          el.mobileUploadProgressPercent.textContent = `${pct}% · ${secRounded}/~${avg}с`;
+        }
+        const cardBar = document.querySelector('[data-pages-est-bar="true"]');
+        const cardMeta = document.querySelector('[data-pages-est-meta="true"]');
+        if (cardBar) cardBar.style.width = `${pct}%`;
+        if (cardMeta) cardMeta.textContent = `${pct}% (${secRounded} / ~${avg} сек.)`;
+      }
+
+      function startPagesProgressTicker() {
+        stopPagesProgressTicker();
+        updatePagesProgressVisual();
+        state.pagesProgressTimer = setInterval(updatePagesProgressVisual, 250);
+      }
+
+      function setMobileDetailsOpen(isOpen, scroll = false) {
+        state.mobileDetailsOpen = Boolean(isOpen);
+        if (el.uploadDetailsContainer) {
+          el.uploadDetailsContainer.classList.toggle('hidden', !state.mobileDetailsOpen);
+        }
+        if (el.mobileUploadDetailsHeader) {
+          el.mobileUploadDetailsHeader.classList.toggle('hidden', !state.mobileDetailsOpen);
+          el.mobileUploadDetailsHeader.classList.toggle('flex', state.mobileDetailsOpen);
+        }
+        if (el.mobileUploadProgressChevron) {
+          el.mobileUploadProgressChevron.classList.toggle('rotate-180', state.mobileDetailsOpen);
+        }
+        if (state.mobileDetailsOpen && scroll && el.uploadDetailsContainer) {
+          el.uploadDetailsContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+
       function stopPagesPolling() {
         state.pagesPollToken++;
+        stopPagesProgressTicker();
         if (state.pagesPollTimer) {
           clearTimeout(state.pagesPollTimer);
           state.pagesPollTimer = null;
@@ -2595,6 +2723,15 @@
                   <button type="button" data-stop-pages-poll="true" class="px-2 py-0.5 rounded border border-slate-300 bg-white hover:bg-slate-50 text-slate-600 transition">Остановить</button>
                 </div>
               </div>
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-[11px] text-slate-500">
+                  <span>Прогноз по среднему времени (~${state.pagesEstimatedSec || 35} сек.)</span>
+                  <span data-pages-est-meta="true" class="font-mono">…</span>
+                </div>
+                <div class="w-full h-1.5 bg-indigo-100 rounded-full overflow-hidden">
+                  <div data-pages-est-bar="true" class="h-full bg-indigo-600 transition-all duration-300" style="width: 4%"></div>
+                </div>
+              </div>
               ${info.actionsUrl || info.url ? `<div class="flex items-center gap-3 text-[11px] text-slate-500">${actionsLinkHtml}${siteLinkInlineHtml}</div>` : ''}
             </div>
           `;
@@ -2632,7 +2769,7 @@
           `;
         }
 
-        // Mirror GitHub Pages deployment progress into the mobile bottom status bar
+        // Mirror GitHub Pages deployment progress (with rolling average progress bar) into bottom bar
         if (el.mobileUploadProgressWrap) {
           if (info.state === 'checking' || info.state === 'building') {
             if (state.mobileUploadDoneTimer) {
@@ -2640,33 +2777,37 @@
               state.mobileUploadDoneTimer = null;
             }
             state.mobileUploadStatus = 'pages_building';
-            el.mobileUploadProgressWrap.className = 'rounded-xl border border-indigo-200 bg-indigo-50/70 px-3 py-2 space-y-1.5 cursor-pointer';
+            el.mobileUploadProgressWrap.className = 'rounded-xl border border-indigo-200 bg-indigo-50/70 px-3 py-2 space-y-1.5 cursor-pointer select-none';
             if (el.mobileUploadProgressRow) el.mobileUploadProgressRow.className = 'flex items-center justify-between gap-2 text-xs font-medium text-indigo-900';
-            el.mobileUploadProgressLabel.textContent = `GitHub Pages: ${info.message}`;
-            el.mobileUploadProgressPercent.textContent = info.elapsedText || '…';
-            el.mobileUploadProgressBar.style.width = '100%';
-            el.mobileUploadProgressBar.className = 'h-full bg-indigo-500 animate-pulse transition-all duration-300';
+            el.mobileUploadProgressLabel.textContent = `Pages: ${info.message}`;
             syncMobileBars();
+            startPagesProgressTicker();
           } else if (info.state === 'updated') {
+            stopPagesProgressTicker();
             if (state.mobileUploadDoneTimer) clearTimeout(state.mobileUploadDoneTimer);
+            const actualSec = state.pagesTrackStartedAt ? Math.max(1, Math.round((Date.now() - state.pagesTrackStartedAt) / 1000)) : null;
+            const newAvg = actualSec ? recordPagesBuildDuration(state.pagesCurrentRepoKey, actualSec) : state.pagesEstimatedSec;
             state.mobileUploadStatus = 'done';
-            el.mobileUploadProgressWrap.className = 'rounded-xl border border-emerald-300 bg-emerald-50/80 px-3 py-2 space-y-1.5 cursor-pointer';
+            el.mobileUploadProgressWrap.className = 'rounded-xl border border-emerald-300 bg-emerald-50/80 px-3 py-2 space-y-1.5 cursor-pointer select-none';
             if (el.mobileUploadProgressRow) el.mobileUploadProgressRow.className = 'flex items-center justify-between gap-2 text-xs font-semibold text-emerald-800';
-            el.mobileUploadProgressLabel.textContent = '✓ Сайт GitHub Pages обновился!';
+            el.mobileUploadProgressLabel.textContent = actualSec
+              ? `✓ Pages обновился за ${actualSec}с (средн. ~${newAvg}с)`
+              : '✓ Сайт GitHub Pages обновился!';
             el.mobileUploadProgressPercent.textContent = '100%';
             el.mobileUploadProgressBar.style.width = '100%';
             el.mobileUploadProgressBar.className = 'h-full bg-emerald-500 transition-all duration-200';
             syncMobileBars();
             state.mobileUploadDoneTimer = setTimeout(() => {
-              if (!state.isBusy && state.mobileUploadStatus === 'done') {
+              if (!state.isBusy && state.mobileUploadStatus === 'done' && !state.mobileDetailsOpen) {
                 state.mobileUploadStatus = 'idle';
                 syncMobileBars();
               }
-            }, 6000);
+            }, 10000);
           } else if (info.state === 'error') {
+            stopPagesProgressTicker();
             if (state.mobileUploadDoneTimer) clearTimeout(state.mobileUploadDoneTimer);
             state.mobileUploadStatus = 'error';
-            el.mobileUploadProgressWrap.className = 'rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 space-y-1 cursor-pointer';
+            el.mobileUploadProgressWrap.className = 'rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 space-y-1 cursor-pointer select-none';
             if (el.mobileUploadProgressRow) el.mobileUploadProgressRow.className = 'flex items-center justify-between gap-2 text-xs font-medium text-rose-700';
             el.mobileUploadProgressLabel.textContent = 'Ошибка GitHub Pages — нажмите для подробностей';
             el.mobileUploadProgressPercent.textContent = '!';
@@ -2674,20 +2815,22 @@
             el.mobileUploadProgressBar.className = 'h-full bg-rose-500 transition-all duration-200';
             syncMobileBars();
           } else if (state.mobileUploadStatus === 'pages_building') {
+            stopPagesProgressTicker();
             if (state.mobileUploadDoneTimer) clearTimeout(state.mobileUploadDoneTimer);
             state.mobileUploadStatus = 'done';
-            el.mobileUploadProgressWrap.className = 'rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 space-y-1 cursor-pointer';
+            el.mobileUploadProgressWrap.className = 'rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 space-y-1 cursor-pointer select-none';
+            if (el.mobileUploadProgressRow) el.mobileUploadProgressRow.className = 'flex items-center justify-between gap-2 text-xs font-medium text-slate-700';
             el.mobileUploadProgressLabel.textContent = info.message || 'Коммит создан';
             el.mobileUploadProgressPercent.textContent = '✓';
             el.mobileUploadProgressBar.style.width = '100%';
             el.mobileUploadProgressBar.className = 'h-full bg-emerald-500 transition-all duration-200';
             syncMobileBars();
             state.mobileUploadDoneTimer = setTimeout(() => {
-              if (!state.isBusy && state.mobileUploadStatus === 'done') {
+              if (!state.isBusy && state.mobileUploadStatus === 'done' && !state.mobileDetailsOpen) {
                 state.mobileUploadStatus = 'idle';
                 syncMobileBars();
               }
-            }, 3500);
+            }, 4500);
           }
         }
       }
@@ -2696,6 +2839,9 @@
         stopPagesPolling();
         const myToken = state.pagesPollToken;
         const startedAt = Date.now();
+        state.pagesTrackStartedAt = startedAt;
+        state.pagesCurrentRepoKey = `${owner}/${repoName}`.toLowerCase();
+        state.pagesEstimatedSec = getPagesAvgSeconds(state.pagesCurrentRepoKey);
         const repoActionsUrl = `https://github.com/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/actions`;
 
         state.lastPagesTrack = { owner, repoName, branch, commitSha, targetBoxEl };
@@ -3806,6 +3952,7 @@
           clearTimeout(state.mobileUploadDoneTimer);
           state.mobileUploadDoneTimer = null;
         }
+        setMobileDetailsOpen(false);
         if (!state.isBusy) {
           state.mobileUploadStatus = 'idle';
           syncMobileBars();
@@ -5366,14 +5513,17 @@
       if (el.btnDemoLoadZip) el.btnDemoLoadZip.addEventListener('click', () => generateAndLoadDemoZip());
       if (el.mobileUploadProgressWrap) {
         el.mobileUploadProgressWrap.addEventListener('click', () => {
-          const pagesTarget = state.activeTab === 'backups'
-            ? el.restorePagesStatusBox
-            : (!el.uploadPagesStatusBox.classList.contains('hidden') ? el.uploadPagesStatusBox : null);
-          const target = !el.uploadErrorBox.classList.contains('hidden')
-            ? el.uploadErrorBox
-            : (pagesTarget || (!el.uploadSuccessBox.classList.contains('hidden') ? el.uploadSuccessBox : el.uploadProgressBox));
-          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (state.activeTab === 'backups') {
+            if (el.restorePagesStatusBox && !el.restorePagesStatusBox.classList.contains('hidden')) {
+              el.restorePagesStatusBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            return;
+          }
+          setMobileDetailsOpen(!state.mobileDetailsOpen, true);
         });
+      }
+      if (el.btnCloseUploadDetails) {
+        el.btnCloseUploadDetails.addEventListener('click', () => setMobileDetailsOpen(false));
       }
 
       el.backupsListContainer.addEventListener('input', (e) => {
